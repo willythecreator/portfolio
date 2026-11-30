@@ -2,6 +2,7 @@
 
 import { useEffect, useCallback } from 'react'
 import { ABOUT } from '@/lib/data/about'
+import { FEATURED_PROJECTS } from '@/lib/data/projects'
 import { useSpin } from '@/lib/FrameTicker'
 
 interface AboutSectionProps {
@@ -74,6 +75,25 @@ export default function AboutSection({ onBack }: AboutSectionProps) {
         <div><span className="about-label">Repos:</span> <span className="about-value">{ABOUT.stats.repos}</span></div>
         <div><span className="about-label">Stars:</span> <span className="about-value">{ABOUT.stats.stars}</span></div>
         <div><span className="about-label">Followers:</span> <span className="about-value">{ABOUT.stats.followers}</span></div>
+        <div><span className="about-label">Updated:</span> <span className="about-value">{ABOUT.stats.lastUpdated}</span></div>
+      </div>
+
+      <div className="about-block">
+        <Prompt cmd="cat now.txt" spin={spinChar} />
+        <br />
+        <div><span className="about-label">Building:</span> <span className="about-value">{ABOUT.currentlyBuilding.title}</span></div>
+        <div className="about-value">{ABOUT.currentlyBuilding.detail}</div>
+        <div style={{ marginTop: 8 }}><span className="about-label">Featured:</span></div>
+        {FEATURED_PROJECTS.map((p) => <div key={p.slug} className="about-value">{'> '}{p.name}</div>)}
+      </div>
+
+      <div className="about-block">
+        <Prompt cmd="cat contact.txt" spin={spinChar} />
+        <br />
+        <div><span className="about-label">GitHub:</span> <a className="project-link" href={ABOUT.social.github} target="_blank" rel="noopener noreferrer">{ABOUT.social.github}</a></div>
+        <div style={{ marginTop: 8 }}><span className="about-label">Discord:</span> <span className="about-value">{ABOUT.social.discord}</span></div>
+        <div style={{ marginTop: 8 }}><span className="about-label">Email:</span> <a className="project-link" href={`mailto:${ABOUT.social.email}`}>{ABOUT.social.email}</a></div>
+        <div style={{ marginTop: 8 }}><span className="about-label">Resume:</span> <a className="project-link" href={ABOUT.resumePath}>resume.txt</a></div>
       </div>
 
       <div className="about-philosophy">

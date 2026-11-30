@@ -3,9 +3,11 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { createFileSystem, resolvePath, getPwd } from './fileSystem'
 import { arcbyteArt } from '@/lib/ascii-art/text-arcbyte'
+import { ABOUT } from '@/lib/data/about'
 
 interface TerminalProps {
   onBack: () => void
+  onNavigate?: (view: string, data?: unknown) => void
 }
 
 interface TermLine {
@@ -13,7 +15,7 @@ interface TermLine {
   text: string
 }
 
-export default function Terminal({ onBack }: TerminalProps) {
+export default function Terminal({ onBack, onNavigate }: TerminalProps) {
   const [lines, setLines] = useState<TermLine[]>([
         { type: 'success', text: 'ArcByte OS Terminal v0.97' },
         { type: 'output', text: 'Type "help" to list available commands.\n' },
@@ -83,6 +85,10 @@ export default function Terminal({ onBack }: TerminalProps) {
           { type: 'output', text: '  history           Show command history' },
           { type: 'output', text: '  echo <text>       Print text' },
           { type: 'output', text: '  neofetch          Display system information' },
+          { type: 'output', text: '  open <view>       Open view (projects/about/contact/changelog/games)' },
+          { type: 'output', text: '  mail              Show contact channels' },
+          { type: 'output', text: '  resume            Show resume path' },
+          { type: 'output', text: '  matrix            ???' },
           { type: 'output', text: '  sudo <cmd>        Execute as superuser' },
           { type: 'output', text: '  exit              Return to menu' },
         )
@@ -242,15 +248,41 @@ export default function Terminal({ onBack }: TerminalProps) {
         break
       }
 
+      case 'open': {
+        const view = (args[0] || '').toLowerCase()
+        const map: Record<string, string> = { projects: 'projects', about: 'about', contact: 'contact', comms: 'contact', changelog: 'changelog', log: 'changelog', games: 'games', system: 'neofetch' }
+        if (map[view] && onNavigate) { onNavigate(map[view]); break }
+        addLines({ type: 'error', text: `open: unknown view '${args[0] || ''}'. Try projects/about/contact/changelog/games.` })
+        break
+      }
+
+      case 'mail':
+      case 'contact':
+        addLines({ type: 'output', text: `GitHub:  ${ABOUT.social.github}` }, { type: 'output', text: `Discord: ${ABOUT.social.discord}` }, { type: 'output', text: `Email:   ${ABOUT.social.email}` })
+        break
+
+      case 'resume':
+        addLines({ type: 'output', text: `Resume: ${ABOUT.resumePath}` }, { type: 'output', text: 'Open from About/Contact or browser path /resume.txt' })
+        break
+
+      case 'matrix':
+        addLines({ type: 'success', text: 'Wake up, Willy...' }, { type: 'output', text: 'The Matrix has you. Follow the white rabbit.' })
+        break
+
+      case 'hack':
+        addLines({ type: 'error', text: 'ACCESS DENIED. Nice try, operator.' })
+        break
+
       case 'sudo': {
-        if (args.join(' ') === 'rm -rf /') {
+        const joined = args.join(' ')
+        if (joined === 'rm -rf /' || (args[0] === 'rm' && args.includes('-rf') && args.includes('/'))) {
           addLines({ type: 'error', text: 'Nice try. ACCESS DENIED.' })
-        } else if (args[0] === 'rm' && args.includes('-rf') && args.includes('/')) {
-          addLines({ type: 'error', text: 'Nice try. ACCESS DENIED.' })
+        } else if (joined === 'make me a sandwich') {
+          addLines({ type: 'success', text: 'Okay. 🥪 (virtual sandwich deployed)' })
         } else if (args[0] === 'rm') {
           addLines({ type: 'error', text: 'Operation not permitted. Nice try.' })
         } else {
-          addLines({ type: 'error', text: `sudo: ${args[0]}: command not found — or you are not authorized.` })
+          addLines({ type: 'error', text: `sudo: ${args[0] || ''}: command not found — or you are not authorized.` })
         }
         break
       }
@@ -271,25 +303,33 @@ export default function Terminal({ onBack }: TerminalProps) {
       default:
         addLines({ type: 'error', text: `${cmd}: command not found. Type "help" for available commands.` })
     }
-  }, [addLines, prompt, cwd, history, onBack])
+  }, [addLines, prompt, cwd, history, onBack, onNavigate])
 
   const saveNanoFile = useCallback(() => {
     const filePath = nanoFile
     const parts = filePath.split('/').filter(Boolean)
-    let current: any = fs.current
+    const root = structuredClone(fs.current)
+    let current = root.children?.[''] as undefined
+    // walk from actual root
+    let node = root
     for (let i = 0; i < parts.length - 1; i++) {
-      if (!current.children[parts[i]]) {
-        current.children[parts[i]] = { type: 'dir', name: parts[i], children: {} }
+      const part = parts[i]
+      if (!node.children) node.children = {}
+      const child = node.children[part]
+      if (!child || child.type !== 'dir') {
+        node.children[part] = { type: 'dir', name: part, children: {} }
       }
-      current = current.children[parts[i]]
+      node = node.children[part]
     }
     const fileName = parts[parts.length - 1] || 'untitled'
-    if (!current.children) current.children = {}
-    if (current.children[fileName]) {
-      current.children[fileName].content = nanoContent
+    if (!node.children) node.children = {}
+    const existing = node.children[fileName]
+    if (existing?.type === 'file') {
+      existing.content = nanoContent
     } else {
-      current.children[fileName] = { type: 'file', name: fileName, content: nanoContent }
+      node.children[fileName] = { type: 'file', name: fileName, content: nanoContent }
     }
+    fs.current = root
     setNanoOriginal(nanoContent)
     setNanoStatus(`[ Wrote ${nanoContent.split('\n').length} lines ]`)
     setTimeout(() => setNanoStatus(`File: ${filePath}`), 1500)

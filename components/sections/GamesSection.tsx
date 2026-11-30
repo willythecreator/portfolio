@@ -50,8 +50,12 @@ export default function GamesSection({ onBack, onPlayGame }: GamesSectionProps) 
           <div
             key={game.id}
             className={`game-card ${nav.focused === i ? 'focused' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-label={`${game.name} ${game.status === 'playable' ? 'playable' : 'coming soon'}`}
             onClick={() => game.status === 'playable' && onPlayGame(game.id)}
             onMouseEnter={() => nav.setFocused(i)}
+            onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && game.status === 'playable') { e.preventDefault(); onPlayGame(game.id) } }}
           >
             <div className="game-card-title">{'> '}{game.name}</div>
             <div className="game-card-desc">{game.description}</div>

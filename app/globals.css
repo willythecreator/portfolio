@@ -617,6 +617,25 @@ body {
   line-height: 1.6;
 }
 
+.menu-status {
+  font-size: 11px;
+  color: var(--arcbyte-green-dim);
+  border: 1px dashed var(--arcbyte-border);
+  padding: 8px 10px;
+  line-height: 1.6;
+}
+.menu-status-label { color: var(--arcbyte-green); margin-right: 6px; }
+.menu-status-link {
+  margin-left: 10px;
+  background: transparent;
+  border: 1px solid var(--arcbyte-border);
+  color: var(--arcbyte-green-dim);
+  font: inherit;
+  cursor: pointer;
+  padding: 1px 6px;
+}
+.menu-status-link:hover, .menu-status-link:focus-visible { color: var(--arcbyte-green); border-color: var(--arcbyte-green); }
+
 .menu-hint {
   font-size: 11px;
   color: var(--arcbyte-green-dim);
@@ -738,6 +757,8 @@ body {
   font-size: 11px;
   color: var(--arcbyte-green-dim);
   border: 1px solid var(--arcbyte-border);
+  background: transparent;
+  font-family: inherit;
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -776,18 +797,28 @@ body {
   transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
-.project-card.focused {
+.project-card.focused,
+.project-card:focus-visible {
   border-color: var(--arcbyte-green);
   background: rgba(51, 255, 102, 0.04);
   box-shadow: 0 0 10px rgba(51, 255, 102, 0.1);
 }
 
+.project-card-topline { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
 .project-card-name {
   font-size: 13px;
   color: var(--arcbyte-green);
   text-shadow: 0 0 6px var(--arcbyte-green);
   margin-bottom: 3px;
 }
+.project-status { font-size: 10px; color: var(--arcbyte-amber); white-space: nowrap; }
+.project-status-public { color: var(--arcbyte-green); }
+.project-status-in-progress { color: var(--arcbyte-amber); }
+.project-status-private { color: #ff7777; }
+.project-card.locked { opacity: 0.78; cursor: default; }
+.project-card.locked:hover { border-color: var(--arcbyte-border); background: transparent; box-shadow: none; }
+.project-card-featured { margin-top: 6px; font-size: 10px; color: var(--arcbyte-teal); }
+.project-card-lock-note { margin-top: 6px; font-size: 10px; color: var(--arcbyte-green-dim); }
 
 .project-card-desc {
   font-size: 11px;
@@ -941,7 +972,8 @@ body {
   transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
-.game-card.focused {
+.game-card.focused,
+.game-card:focus-visible {
   border-color: var(--arcbyte-green);
   background: rgba(51, 255, 102, 0.04);
   box-shadow: 0 0 10px rgba(51, 255, 102, 0.1);

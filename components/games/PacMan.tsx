@@ -448,7 +448,7 @@ export default function PacMan({ onBack }: PacManProps) {
           ],
         }}
       />
-      <div className="back-link" onClick={onBack}>{'< cd /back  [BKSP]'}</div>
+      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onBack() } }}>{'< cd /back  [BKSP]'}</div>
     </div>
   )
 }

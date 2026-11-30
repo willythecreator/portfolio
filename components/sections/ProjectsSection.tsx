@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { PROJECTS, CATEGORIES, type ProjectCategory } from '@/lib/data/projects'
+import { PROJECTS, CATEGORIES, getProjectStatusLabel, type ProjectCategory, type ProjectStatus } from '@/lib/data/projects'
 import { useNav } from '@/lib/NavigationProvider'
 
 interface ProjectsSectionProps {
@@ -10,15 +10,17 @@ interface ProjectsSectionProps {
 }
 
 const ALL_TABS: (ProjectCategory | 'All')[] = ['All', ...CATEGORIES]
+const STATUS_ORDER: Array<ProjectStatus | 'all'> = ['all', 'public', 'in-progress', 'private']
 
 export default function ProjectsSection({ onBack, onSelectProject }: ProjectsSectionProps) {
   const [activeCategory, setActiveCategory] = useState<ProjectCategory | 'All'>('All')
+  const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'all'>('all')
   const nav = useNav()
 
-  const filtered = useMemo(
-    () => activeCategory === 'All' ? PROJECTS : PROJECTS.filter(p => p.category === activeCategory),
-    [activeCategory]
-  )
+  const filtered = useMemo(() => {
+    const byCat = activeCategory === 'All' ? PROJECTS : PROJECTS.filter(p => p.category === activeCategory)
+    return statusFilter === 'all' ? byCat : byCat.filter(p => p.status === statusFilter)
+  }, [activeCategory, statusFilter])
 
   const totalItems = filtered.length
 
@@ -30,7 +32,7 @@ export default function ProjectsSection({ onBack, onSelectProject }: ProjectsSec
     else if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault()
       const project = filtered[nav.focused]
-      if (project) onSelectProject(project.slug)
+      if (project?.status === 'public') onSelectProject(project.slug)
     }
     else if (e.key === 'Escape' || e.key === 'Backspace') {
       e.preventDefault()
@@ -64,34 +66,60 @@ export default function ProjectsSection({ onBack, onSelectProject }: ProjectsSec
           const count = cat === 'All' ? PROJECTS.length : PROJECTS.filter(p => p.category === cat).length
           const isActive = activeCategory === cat
           return (
-            <div
+            <button
               key={cat}
+              type="button"
               className={`projects-tab ${isActive ? 'active' : ''}`}
               onClick={() => { setActiveCategory(cat); nav.setFocused(0) }}
             >
               {cat} ({count})
-            </div>
+            </button>
           )
         })}
       </div>
 
+      <div className="projects-tabs" style={{ marginTop: -4 }}>
+        {STATUS_ORDER.map(s => (
+          <button
+            key={s}
+            type="button"
+            className={`projects-tab ${statusFilter === s ? 'active' : ''}`}
+            onClick={() => { setStatusFilter(s); nav.setFocused(0) }}
+          >
+            {s === 'all' ? 'ALL STATUS' : getProjectStatusLabel(s)}
+          </button>
+        ))}
+      </div>
+
       <div style={{ fontSize: 11, color: 'var(--arcbyte-green-dim)', marginBottom: 8 }}>
-        TAB: switch category · ↑↓←→: navigate · SPACE: open · ESC: back
+        TAB: switch category · ↑↓←→: navigate · SPACE/ENTER: open public project · ESC: back
       </div>
 
       <div className="projects-grid">
-        {filtered.map((project, i) => (
-          <div
-            key={project.slug}
-            className={`project-card ${nav.focused === i ? 'focused' : ''}`}
-            onClick={() => onSelectProject(project.slug)}
-            onMouseEnter={() => nav.setFocused(i)}
-          >
-            <div className="project-card-name">{'> '}{project.name}</div>
-            <div className="project-card-desc">{project.description}</div>
-            <div className="project-card-tech">{project.tech.join(' / ')}</div>
-          </div>
-        ))}
+        {filtered.map((project, i) => {
+          const locked = project.status !== 'public'
+          return (
+            <div
+              key={project.slug}
+              className={`project-card ${nav.focused === i ? 'focused' : ''} ${locked ? 'locked' : ''}`}
+              role="button"
+              tabIndex={0}
+              aria-label={`${project.name} ${getProjectStatusLabel(project.status)}`}
+              onClick={() => !locked && onSelectProject(project.slug)}
+              onMouseEnter={() => nav.setFocused(i)}
+              onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !locked) { e.preventDefault(); onSelectProject(project.slug) } }}
+            >
+              <div className="project-card-topline">
+                <div className="project-card-name">{'> '}{project.name}</div>
+                <span className={`project-status project-status-${project.status}`}>[{getProjectStatusLabel(project.status)}]</span>
+              </div>
+              <div className="project-card-desc">{project.description}</div>
+              <div className="project-card-tech">{project.tech.join(' / ')}</div>
+              {project.featured && <div className="project-card-featured">★ FEATURED</div>}
+              {locked && <div className="project-card-lock-note">Details unlock when public.</div>}
+            </div>
+          )
+        })}
       </div>
 
       <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBack() } }}>{'< cd /back  [ESC]'}</div>

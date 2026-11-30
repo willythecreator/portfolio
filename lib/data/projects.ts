@@ -1,6 +1,8 @@
 import { blackholeArt } from '@/lib/ascii-art/blackhole'
 import { chessArt, chessDelays } from '@/lib/ascii-art/chess'
 
+export type ProjectStatus = 'public' | 'in-progress' | 'private'
+
 export interface Project {
   slug: string
   name: string
@@ -9,6 +11,9 @@ export interface Project {
   longDescription: string
   tech: string[]
   github?: string
+  status: ProjectStatus
+  featured?: boolean
+  highlights?: string[]
   asciiArtFrames?: string[][]
   asciiFrameDelays?: number[]
 }
@@ -38,6 +43,9 @@ const ALL_PROJECTS: Project[] = [
       'A Game Boy Advance emulator built from scratch in C++. Implements ARM7TDMI instruction decoding, PPU tile/sprite rendering, and cartridge save-state handling. Aims for cycle-accurate timing and broad ROM compatibility.',
     tech: ['C++', 'ARM Assembly', 'SDL2'],
     github: 'https://github.com/willythecreator/Advance-Pocket',
+    status: 'public',
+    featured: true,
+    highlights: ['ARM7TDMI CPU core', 'PPU rendering pipeline', 'Active development'],
   },
   {
     slug: 'schwarzschild-tracer',
@@ -48,6 +56,9 @@ const ALL_PROJECTS: Project[] = [
       'Numerically integrates geodesic equations in Schwarzschild spacetime to trace photon trajectories. Visualizes gravitational lensing, photon spheres, and the shadow of a non-rotating black hole.',
     tech: ['C++', 'OpenGL', 'GLSL'],
     github: 'https://github.com/willythecreator/Schwarzschild-black-hole-geodesic-tracer',
+    status: 'public',
+    featured: true,
+    highlights: ['Geodesic integration', 'Gravitational lensing', 'Real-time visualization'],
     asciiArtFrames: blackholeArt,
   },
   {
@@ -58,6 +69,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Rays are deflected by the gravitational field of point masses, producing Einstein rings, arcs, and multiple images. Uses weak-field approximation for computational efficiency.',
     tech: ['C++', 'OpenGL'],
+    status: 'in-progress',
   },
   {
     slug: 'three-body',
@@ -67,6 +79,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Interactive simulation of the classical three-body problem using a symplectic integrator. Explores chaotic sensitivity to initial conditions and plots Poincare sections.',
     tech: ['Python', 'NumPy', 'Matplotlib'],
+    status: 'in-progress',
   },
   {
     slug: 'two-body-orbit',
@@ -76,6 +89,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Keplerian orbit solver supporting elliptical, parabolic, and hyperbolic trajectories. Renders real-time orbital paths with configurable mass, eccentricity, and initial velocity.',
     tech: ['Python', 'Pygame'],
+    status: 'in-progress',
   },
   {
     slug: 'lunar-lander',
@@ -85,6 +99,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'A physics-based lunar lander with realistic thrust vectors, fuel consumption, and terrain collision. Players must manage descent rate and horizontal velocity to land safely.',
     tech: ['Python', 'Pygame'],
+    status: 'in-progress',
   },
   {
     slug: 'neutron-star-eos',
@@ -94,6 +109,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Solves the Tolman-Oppenheimer-Volkoff equation for neutron star structure using various nuclear matter equations of state. Computes mass-radius relationships.',
     tech: ['Python', 'SciPy'],
+    status: 'in-progress',
   },
   {
     slug: 'nuclear-fusion',
@@ -103,6 +119,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Computes thermonuclear reaction rates for pp-chain and CNO cycle reactions as a function of temperature and density. Useful for stellar evolution modeling.',
     tech: ['Python'],
+    status: 'in-progress',
   },
   {
     slug: 'supernova-lightcurve',
@@ -112,6 +129,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Models the photometric evolution of Type Ia and core-collapse supernovae using radioactive decay heating and diffusion approximations.',
     tech: ['Python', 'Matplotlib'],
+    status: 'in-progress',
   },
   {
     slug: 'hubble-expansion',
@@ -121,6 +139,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Plots the expansion history of the universe for different cosmological parameters (Omega_m, Omega_Lambda, H0). Visualizes the Hubble parameter H(z) across redshift.',
     tech: ['Python', 'Matplotlib'],
+    status: 'in-progress',
   },
   {
     slug: 'bao-visualizer',
@@ -130,6 +149,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Visualizes the baryon acoustic oscillation signal in the matter power spectrum and correlation function. Demonstrates the standard ruler for cosmological distance measurements.',
     tech: ['Python', 'NumPy'],
+    status: 'in-progress',
   },
   {
     slug: 'large-scale-structure',
@@ -139,6 +159,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'N-body simulation of dark matter particle evolution under gravity, forming the characteristic cosmic web of filaments, walls, and voids.',
     tech: ['Python', 'NumPy'],
+    status: 'in-progress',
   },
   {
     slug: 'hr-diagram',
@@ -148,6 +169,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Parses stellar catalog data (Hipparcos/Tycho) and plots luminosity vs effective temperature. Interactive classification of main sequence, giants, and white dwarfs.',
     tech: ['Python', 'Matplotlib', 'Pandas'],
+    status: 'in-progress',
   },
   {
     slug: 'mandelbrot',
@@ -157,6 +179,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'High-performance Mandelbrot renderer with deep zoom support. Uses escape-time algorithm with smooth coloring and optional SIMD acceleration.',
     tech: ['C', 'SDL2'],
+    status: 'in-progress',
   },
   {
     slug: 'julia-set',
@@ -166,6 +189,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Real-time interactive Julia set explorer. Click to pick a c-parameter and watch the fractal morph. Supports multiple coloring algorithms and animation between parameters.',
     tech: ['C', 'SDL2'],
+    status: 'in-progress',
   },
   {
     slug: 'perlin-terrain',
@@ -175,6 +199,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Generates procedural terrain heightmaps using multi-octave Perlin noise. Renders 3D wireframe or shaded terrain with configurable roughness and resolution.',
     tech: ['Python', 'OpenGL'],
+    status: 'in-progress',
   },
   {
     slug: 'barnsley-fern',
@@ -184,6 +209,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Plots the Barnsley fern using an iterated function system with 4 affine transformations. Each point is plotted iteratively, revealing the self-similar structure.',
     tech: ['C', 'SDL2'],
+    status: 'in-progress',
   },
   {
     slug: 'lissajous',
@@ -193,6 +219,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Animates Lissajous curves with adjustable frequency ratios and phase offsets. Renders trails with configurable decay for artistic visualizations.',
     tech: ['Python', 'Pygame'],
+    status: 'in-progress',
   },
   {
     slug: 'spinning-donut',
@@ -203,6 +230,7 @@ const ALL_PROJECTS: Project[] = [
       'The classic ASCII torus renderer. Computes 3D surface normals and maps them to luminance characters. Spins in real-time on a terminal.',
     tech: ['C'],
     github: 'https://github.com/willythecreator/Spinning-Donut',
+    status: 'public',
   },
   {
     slug: 'password-manager',
@@ -212,6 +240,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'CLI password manager with AES-256-GCM encryption. Master key derived via Argon2id. Stores credentials in an encrypted local database with search and copy-to-clipboard.',
     tech: ['Python', 'cryptography'],
+    status: 'private',
   },
   {
     slug: 'k-means',
@@ -221,6 +250,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Implementation of K-Means clustering from scratch without ML libraries. Includes K-Means++ initialization and convergence diagnostics.',
     tech: ['Python', 'NumPy'],
+    status: 'in-progress',
   },
   {
     slug: 'sorting-visualizer',
@@ -230,6 +260,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Side-by-side visualization of sorting algorithms (bubble, merge, quick, heap). Animates comparisons and swaps in real-time with configurable array size and speed.',
     tech: ['Python', 'Pygame'],
+    status: 'in-progress',
   },
   {
     slug: 'matrix-calculator',
@@ -239,6 +270,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Interactive matrix calculator supporting determinant, inverse, eigenvalues, SVD, and row reduction. Handles arbitrary-size matrices with rational arithmetic.',
     tech: ['Python'],
+    status: 'in-progress',
   },
   {
     slug: 'geometric-prover',
@@ -248,6 +280,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Automated theorem prover for plane geometry. Uses coordinate geometry and algebraic verification to prove or disprove geometric statements.',
     tech: ['Python', 'SymPy'],
+    status: 'in-progress',
   },
   {
     slug: 'telescope-psf',
@@ -257,6 +290,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Simulates the optical point-spread function of a telescope including diffraction, atmospheric turbulence (seeing), and detector sampling effects.',
     tech: ['Python', 'NumPy', 'Astropy'],
+    status: 'in-progress',
   },
   {
     slug: 'chess-python',
@@ -267,6 +301,7 @@ const ALL_PROJECTS: Project[] = [
       'Full chess engine with move generation, evaluation, and UCI protocol support. Uses alpha-beta pruning with iterative deepening and transposition tables.',
     tech: ['Python'],
     github: 'https://github.com/willythecreator/Chess-Game-Engine-in-Python',
+    status: 'public',
     asciiArtFrames: chessArt,
     asciiFrameDelays: chessDelays,
   },
@@ -278,6 +313,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'High-performance chess engine in C with bitboard representation. Implements magic bitboards for sliding piece attacks and MCTS for move search.',
     tech: ['C'],
+    status: 'in-progress',
   },
   {
     slug: 'tetris',
@@ -288,6 +324,7 @@ const ALL_PROJECTS: Project[] = [
       'Feature-complete Tetris clone with wall kicks, hold piece, next-piece preview, ghost piece, and scoring system. Built with SDL2 for cross-platform support.',
     tech: ['C++', 'SDL2'],
     github: 'https://github.com/willythecreator/Tetris',
+    status: 'public',
   },
   {
     slug: 'space-invaders',
@@ -297,6 +334,7 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Retro space invaders clone with descending alien formations, player ship movement, shield blocks, and increasing difficulty. Pure arcade action.',
     tech: ['Python', 'Pygame'],
+    status: 'in-progress',
   },
   {
     slug: 'battleship',
@@ -306,14 +344,22 @@ const ALL_PROJECTS: Project[] = [
     longDescription:
       'Two-player battleship game with random fleet placement, salvo mode option, and hit/miss tracking. Terminal-based interface.',
     tech: ['Python'],
+    status: 'in-progress',
   },
 ]
 
-// Only projects that can actually be viewed (public repository) are listed.
-// Projects without a link are considered "locked" and are hidden from the UI.
-export const PROJECTS: Project[] = ALL_PROJECTS.filter((project) => Boolean(project.github))
+export const PROJECTS: Project[] = ALL_PROJECTS
 
-// Categories are derived from the visible projects so empty tabs never show up.
+export const PUBLIC_PROJECTS: Project[] = ALL_PROJECTS.filter((project) => project.status === 'public')
+
+export const FEATURED_PROJECTS: Project[] = ALL_PROJECTS.filter((project) => project.featured && project.status === 'public')
+
 export const CATEGORIES: ProjectCategory[] = CATEGORY_ORDER.filter((category) =>
   PROJECTS.some((project) => project.category === category)
 )
+
+export function getProjectStatusLabel(status: ProjectStatus): string {
+  if (status === 'public') return 'PUBLIC'
+  if (status === 'in-progress') return 'IN PROGRESS'
+  return 'PRIVATE'
+}

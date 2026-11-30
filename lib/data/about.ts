@@ -21,9 +21,16 @@ export const ABOUT = {
     repos: 6,
     stars: 10,
     followers: 8,
+    lastUpdated: '2026-05',
   },
   social: {
     github: 'https://github.com/willythecreator',
     discord: 'willythecreator',
+    email: 'willy@arcbyte.dev',
+  },
+  resumePath: '/resume.txt',
+  currentlyBuilding: {
+    title: 'Advance-Pocket',
+    detail: 'GBA emulator in C++ — ARM7TDMI, PPU, save-state work in progress.',
   },
 }

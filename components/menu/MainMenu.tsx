@@ -4,7 +4,8 @@ import { useEffect, useCallback } from 'react'
 import { useNav } from '@/lib/NavigationProvider'
 import { useSpin } from '@/lib/FrameTicker'
 import { arcbyteArt } from '@/lib/ascii-art/text-arcbyte'
-import { PROJECTS, CATEGORIES } from '@/lib/data/projects'
+import { PROJECTS, PUBLIC_PROJECTS, FEATURED_PROJECTS } from '@/lib/data/projects'
+import { ABOUT } from '@/lib/data/about'
 
 interface MenuItemData {
   icon: string
@@ -16,12 +17,15 @@ interface MainMenuProps {
   onNavigate: (view: string, data?: unknown) => void
 }
 
+const featured = FEATURED_PROJECTS[0]?.name ?? 'Advance-Pocket'
+
 const ITEMS: MenuItemData[] = [
-  { icon: '>_ ', title: 'TERMINAL', description: 'Full interactive shell — type commands, explore the filesystem' },
-  { icon: '// ', title: 'PROJECTS', description: `${PROJECTS.length} projects across ${CATEGORIES.length} categories — physics, emulation, graphics` },
-  { icon: '>> ', title: 'GAMES', description: 'Play minigames rendered in the CRT terminal' },
-  { icon: '[] ', title: 'ABOUT', description: 'Who is behind ArcByte OS — skills, focus, philosophy' },
-  { icon: ':: ', title: 'SYSTEM', description: 'Neofetch — system information and ASCII banner' },
+  { icon: '>_ ', title: 'TERMINAL', description: 'Interactive shell — commands, easter eggs, filesystem' },
+  { icon: '// ', title: 'PROJECTS', description: `${PUBLIC_PROJECTS.length} public / ${PROJECTS.length} total — featured: ${featured}` },
+  { icon: '>> ', title: 'GAMES', description: 'Playable CRT minigames — Invaders, Tetris, Pac-Man, DOOM' },
+  { icon: '[] ', title: 'ABOUT', description: `Who is behind ArcByte OS — now building: ${ABOUT.currentlyBuilding.title}` },
+  { icon: '<> ', title: 'CONTACT', description: 'Comms channel — GitHub, Discord, email, resume' },
+  { icon: ':: ', title: 'SYSTEM', description: 'Neofetch and system log / changelog' },
 ]
 
 const COLS = 3
@@ -31,6 +35,7 @@ const VIEW_MAP: Record<string, string> = {
   PROJECTS: 'projects',
   GAMES: 'games',
   ABOUT: 'about',
+  CONTACT: 'contact',
   SYSTEM: 'neofetch',
 }
 
@@ -72,6 +77,11 @@ export default function MainMenu({ onNavigate }: MainMenuProps) {
         <span style={{ color: 'var(--arcbyte-green-dim)' }}>{'║'}</span>
         <br />
         <span style={{ color: 'var(--arcbyte-green-dim)' }}>{'╚' + '═'.repeat(64) + '╝'}</span>
+      </div>
+
+      <div className="menu-status" aria-label="Current status">
+        <span className="menu-status-label">NOW BUILDING:</span> {ABOUT.currentlyBuilding.title} — {ABOUT.currentlyBuilding.detail}
+        <button className="menu-status-link" onClick={() => onNavigate('changelog')}>[SYSTEM LOG]</button>
       </div>
 
       <div className="menu-grid">

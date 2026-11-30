@@ -1,0 +1,23 @@
+WILLY (willythecreator)
+Madrid, Spain
+GitHub: https://github.com/willythecreator
+Discord: willythecreator
+Email: willy@arcbyte.dev
+
+SUMMARY
+Self-taught developer focused on systems programming, emulation, and computational physics.
+I like building things that are fast, correct, and interesting.
+
+STACK
+C, C++, Python, Java, Rust, JavaScript, TypeScript
+
+FEATURED PROJECTS
+- Advance-Pocket: Game Boy Advance emulator in C++ (ARM7TDMI, PPU, save states)
+- Schwarzschild Black Hole Geodesic Tracer: photon path tracing in Schwarzschild spacetime
+- Chess Engine (Python): UCI-compliant chess AI with alpha-beta pruning
+- Spinning Donut: ASCII 3D torus renderer in C
+
+CURRENT FOCUS
+- Emulation accuracy and low-level optimization
+- Astrophysics/cosmology simulation tooling
+- AI/security learning (CS50, LLMs, systems)

@@ -11,24 +11,26 @@ const shareTechMono = Share_Tech_Mono({
 
 export const metadata: Metadata = {
   title: 'ArcByte OS',
-  description: 'ArcByte OS — Portfolio de Willy. Sistemas, emulación y cosmos.',
+  description: 'ArcByte OS — Willy’s retro CRT portfolio. Systems, emulation, and cosmos.',
   metadataBase: new URL('https://willythecreator.vercel.app'),
   openGraph: {
     title: 'ArcByte OS',
-    description: 'ArcByte OS — Portfolio de Willy. Sistemas, emulación y cosmos.',
+    description: 'Willy’s retro CRT portfolio — systems, emulation, and cosmos.',
     type: 'website',
     url: 'https://willythecreator.vercel.app',
     siteName: 'ArcByte OS',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'ArcByte OS' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'ArcByte OS',
-    description: 'ArcByte OS — Portfolio de Willy. Sistemas, emulación y cosmos.',
+    description: 'Willy’s retro CRT portfolio — systems, emulation, and cosmos.',
+    images: ['/opengraph-image'],
   },
   icons: {
-    icon: '/favicon.ico',
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/favicon.ico' }],
     shortcut: '/favicon.ico',
-    apple: '/favicon.ico',
+    apple: '/icon-192.png',
   },
   manifest: '/manifest.json',
 }

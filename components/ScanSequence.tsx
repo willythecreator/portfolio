@@ -100,19 +100,18 @@ export default function ScanSequence({
   const glitchChars = '!<>-_\\/[]{}=+*^?#'
   const displayText = useMemo(() => {
     if (phase !== 'glitch') return ''
+    const seed = glitchTick * 9301 + 49297
     let out = ''
     for (let i = 0; i < fullText.length; i++) {
+      const r1 = ((seed + i * 233) % 1000) / 1000
+      const r2 = (seed + i * 7919) % glitchChars.length
       if (i < revealCount) {
-        out +=
-          Math.random() < 0.04
-            ? glitchChars[Math.floor(Math.random() * glitchChars.length)]
-            : fullText[i]
+        out += r1 < 0.04 ? glitchChars[r2] : fullText[i]
       } else {
-        out += fullText[i] === ' ' ? ' ' : glitchChars[Math.floor(Math.random() * glitchChars.length)]
+        out += fullText[i] === ' ' ? ' ' : glitchChars[r2]
       }
     }
     return out
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, revealCount, glitchTick, fullText])
 
   if (phase === 'glitch') {

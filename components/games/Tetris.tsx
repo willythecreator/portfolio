@@ -189,6 +189,19 @@ export default function Tetris({ onBack }: TetrisProps) {
     return s.bag.pop()!
   }, [])
 
+  const isValidPosition = useCallback((grid: (PieceType | null)[][], shape: number[][], px: number, py: number): boolean => {
+    for (let r = 0; r < shape.length; r++) {
+      for (let c = 0; c < shape[r].length; c++) {
+        if (!shape[r][c]) continue
+        const nx = px + c
+        const ny = py + r
+        if (nx < 0 || nx >= COLS || ny >= TOTAL_ROWS) return false
+        if (ny >= 0 && grid[ny][nx] !== null) return false
+      }
+    }
+    return true
+  }, [])
+
   const spawnPiece = useCallback((s: GameState, type?: PieceType): Piece | null => {
     const pieceType = type ?? s.nextPieces.shift()!
     while (s.nextPieces.length < 4) {
@@ -207,20 +220,7 @@ export default function Tetris({ onBack }: TetrisProps) {
     s.locking = false
     s.lockDelay = 0
     return piece
-  }, [nextFromBag])
-
-  const isValidPosition = useCallback((grid: (PieceType | null)[][], shape: number[][], px: number, py: number): boolean => {
-    for (let r = 0; r < shape.length; r++) {
-      for (let c = 0; c < shape[r].length; c++) {
-        if (!shape[r][c]) continue
-        const nx = px + c
-        const ny = py + r
-        if (nx < 0 || nx >= COLS || ny >= TOTAL_ROWS) return false
-        if (ny >= 0 && grid[ny][nx] !== null) return false
-      }
-    }
-    return true
-  }, [])
+  }, [nextFromBag, isValidPosition])
 
   const rotatePiece = useCallback((s: GameState, dir: 1 | -1): boolean => {
     const p = s.current
@@ -654,7 +654,7 @@ export default function Tetris({ onBack }: TetrisProps) {
           ],
         }}
       />
-      <div className="back-link" onClick={onBack}>{'< cd /back  [BKSP]'}</div>
+      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onBack() } }}>{'< cd /back  [BKSP]'}</div>
     </div>
   )
 }

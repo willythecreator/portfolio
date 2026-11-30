@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useCallback, useState, useMemo, type CSSProperties } from 'react'
-import { PROJECTS } from '@/lib/data/projects'
+import { PROJECTS, getProjectStatusLabel } from '@/lib/data/projects'
 import { useFrame } from '@/lib/FrameTicker'
 
 interface ProjectDetailProps {
@@ -70,31 +70,22 @@ export default function ProjectDetail({ slug, onBack }: ProjectDetailProps) {
     : null
 
   const infoPanel = (
-          <div className="project-detail-info frame frame-focused" data-label="[ DETAILS ]">
+    <div className="project-detail-info frame frame-focused" data-label="[ DETAILS ]">
       <div className="project-detail-name">{project.name}</div>
-      <div className="project-detail-meta">
-        Category: <span>{project.category}</span>
-      </div>
-      <div className="project-detail-meta">
-        Tech: <span>{project.tech.join(', ')}</span>
-      </div>
-
-      <div className="project-detail-desc">
-        {project.longDescription}
-      </div>
-
-      {project.github && (
-        <div className="project-detail-links">
-          <a
-            className="project-link"
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            [GitHub]
-          </a>
+      <div className="project-detail-meta">Category: <span>{project.category}</span></div>
+      <div className="project-detail-meta">Status: <span>{getProjectStatusLabel(project.status)}</span></div>
+      <div className="project-detail-meta">Tech: <span>{project.tech.join(', ')}</span></div>
+      <div className="project-detail-desc">{project.longDescription}</div>
+      {project.highlights?.length ? (
+        <div className="project-detail-meta" style={{ marginTop: 10 }}>
+          Highlights:
+          {project.highlights.map((h) => <div key={h} className="about-value">{'> '}{h}</div>)}
         </div>
-      )}
+      ) : null}
+      <div className="project-detail-links">
+        {project.github && <a className="project-link" href={project.github} target="_blank" rel="noopener noreferrer">[GitHub]</a>}
+        {project.status !== 'public' && <span className="project-card-lock-note">This project is listed as {getProjectStatusLabel(project.status).toLowerCase()}.</span>}
+      </div>
     </div>
   )
 
@@ -123,7 +114,7 @@ export default function ProjectDetail({ slug, onBack }: ProjectDetailProps) {
         </div>
       )}
 
-      <div className="back-link" onClick={onBack}>{'< cd /back  [ESC]'}</div>
+      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBack() } }}>{'< cd /back  [ESC]'}</div>
     </div>
   )
 }
