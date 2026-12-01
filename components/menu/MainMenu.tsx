@@ -63,25 +63,25 @@ export default function MainMenu({ onNavigate }: MainMenuProps) {
 
   return (
     <div className="menu">
-      <pre className="menu-banner pulse-glow">{arcbyteArt.join('\n')}</pre>
+      <pre className="menu-banner pulse-glow" aria-label="ArcByte OS logo">{arcbyteArt.join('\n')}</pre>
 
-      <div className="menu-header">
-        <span style={{ color: 'var(--arcbyte-green-dim)' }}>{'╔' + '═'.repeat(64) + '╗'}</span>
-        <br />
-        <span>{'║ '}</span>
-        <span style={{ color: 'var(--arcbyte-green-dim)' }}>{spinChar}</span>
-        <span>{' ARCBYTE OS v0.97 '}</span>
-        <span style={{ color: 'var(--arcbyte-green-dim)' }}>{spinChar}</span>
-        <span>{' • NAV: ←↑↓→ / WASD • SEL: SPACE/ENTER • TAP ENABLED '}</span>
-        <span>{'• MADE BY WILLY '}</span>
-        <span style={{ color: 'var(--arcbyte-green-dim)' }}>{'║'}</span>
-        <br />
-        <span style={{ color: 'var(--arcbyte-green-dim)' }}>{'╚' + '═'.repeat(64) + '╝'}</span>
+      <div className="menu-quickstart" aria-label="Quick start">
+        <div className="menu-quickstart-title">WELCOME TO ARCBYTE OS</div>
+        <p className="menu-quickstart-text">
+          This is Willy’s interactive portfolio. You don’t need terminal commands — just click a card below.
+          Keyboard and touch also work.
+        </p>
+        <div className="menu-quickstart-actions">
+          <button type="button" className="menu-quickstart-btn menu-quickstart-btn-primary" onClick={() => onNavigate('projects')}>View Projects</button>
+          <button type="button" className="menu-quickstart-btn" onClick={() => onNavigate('about')}>About Me</button>
+          <button type="button" className="menu-quickstart-btn" onClick={() => onNavigate('contact')}>Contact</button>
+          <button type="button" className="menu-quickstart-btn" onClick={() => onNavigate('terminal')}>Open Terminal</button>
+        </div>
       </div>
 
       <div className="menu-status" aria-label="Current status">
         <span className="menu-status-label">NOW BUILDING:</span> {ABOUT.currentlyBuilding.title} — {ABOUT.currentlyBuilding.detail}
-        <button className="menu-status-link" onClick={() => onNavigate('changelog')}>[SYSTEM LOG]</button>
+        <button className="menu-status-link" onClick={() => onNavigate('changelog')}>System log</button>
       </div>
 
       <div className="menu-grid">
@@ -118,10 +118,8 @@ export default function MainMenu({ onNavigate }: MainMenuProps) {
         })}
       </div>
 
-      <div className="menu-hint">
-        {'─'.repeat(52)}<br />
-        {' '}[{nav.focused + 1}/{total}] {ITEMS[nav.focused]?.title} — SPACE to open<br />
-        {'─'.repeat(52)}
+      <div className="menu-hint" aria-live="polite">
+        Selected: <strong>{ITEMS[nav.focused]?.title}</strong>. Click/tap to open, or use arrow keys/WASD + Enter.
       </div>
     </div>
   )

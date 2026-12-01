@@ -4,6 +4,8 @@ import { useEffect, useCallback } from 'react'
 import { ABOUT } from '@/lib/data/about'
 import { FEATURED_PROJECTS } from '@/lib/data/projects'
 import { useSpin } from '@/lib/FrameTicker'
+import SectionHeader from '@/components/ui/SectionHeader'
+import BackButton from '@/components/ui/BackButton'
 
 interface AboutSectionProps {
   onBack: () => void
@@ -36,10 +38,12 @@ export default function AboutSection({ onBack }: AboutSectionProps) {
 
   return (
     <div className="section about">
-      <div className="section-header">
-        <div className="section-title">╔══ ABOUT ══╗</div>
-        <div className="section-divider">╚{'═'.repeat(46)}╝</div>
-      </div>
+      <SectionHeader
+        title="About Willy"
+        subtitle="A quick intro, what I'm building, and where to find me."
+        path="Home / About"
+        onBack={onBack}
+      />
 
       <div className="about-block">
         <Prompt cmd="cat about.txt" spin={spinChar} />
@@ -101,7 +105,7 @@ export default function AboutSection({ onBack }: AboutSectionProps) {
         {ABOUT.philosophy}
       </div>
 
-      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBack() } }}>{'< cd /back  [ESC]'}</div>
+      <BackButton onBack={onBack} />
     </div>
   )
 }

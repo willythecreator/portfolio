@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useCallback } from 'react'
+import SectionHeader from '@/components/ui/SectionHeader'
+import BackButton from '@/components/ui/BackButton'
 
 interface ChangelogSectionProps {
   onBack: () => void
@@ -26,17 +28,19 @@ export default function ChangelogSection({ onBack }: ChangelogSectionProps) {
 
   return (
     <div className="section about">
-      <div className="section-header">
-        <div className="section-title">╔══ SYSTEM LOG ══╗</div>
-        <div className="section-divider">╚{'═'.repeat(46)}╝</div>
-      </div>
+      <SectionHeader
+        title="System Log"
+        subtitle="Recent updates and changes to ArcByte OS."
+        path="Home / System Log"
+        onBack={onBack}
+      />
       {ENTRIES.map((e) => (
         <div key={e.date + e.title} className="about-block">
           <div><span className="about-label">{e.date}</span> <span className="about-value">{e.title}</span></div>
           {e.items.map((it, i) => <div key={i} className="about-value">{'> '}{it}</div>)}
         </div>
       ))}
-      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBack() } }}>{'< cd /back  [ESC]'}</div>
+      <BackButton onBack={onBack} />
     </div>
   )
 }

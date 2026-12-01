@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { PROJECTS, CATEGORIES, getProjectStatusLabel, type ProjectCategory, type ProjectStatus } from '@/lib/data/projects'
 import { useNav } from '@/lib/NavigationProvider'
+import SectionHeader from '@/components/ui/SectionHeader'
+import BackButton from '@/components/ui/BackButton'
 
 interface ProjectsSectionProps {
   onBack: () => void
@@ -56,10 +58,12 @@ export default function ProjectsSection({ onBack, onSelectProject }: ProjectsSec
 
   return (
     <div className="section">
-      <div className="section-header">
-        <div className="section-title">╔══ PROJECTS ══╗</div>
-        <div className="section-divider">╚{'═'.repeat(46)}╝</div>
-      </div>
+      <SectionHeader
+        title="Projects"
+        subtitle="Browse what I’ve built. Public projects open for details; in-progress/private items are listed but locked."
+        path="Home / Projects"
+        onBack={onBack}
+      />
 
       <div className="projects-tabs">
         {ALL_TABS.map(cat => {
@@ -91,8 +95,8 @@ export default function ProjectsSection({ onBack, onSelectProject }: ProjectsSec
         ))}
       </div>
 
-      <div style={{ fontSize: 11, color: 'var(--arcbyte-green-dim)', marginBottom: 8 }}>
-        TAB: switch category · ↑↓←→: navigate · SPACE/ENTER: open public project · ESC: back
+      <div className="section-hint">
+        Click a project card to open it. Locked projects are visible but not open yet.
       </div>
 
       <div className="projects-grid">
@@ -122,7 +126,7 @@ export default function ProjectsSection({ onBack, onSelectProject }: ProjectsSec
         })}
       </div>
 
-      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBack() } }}>{'< cd /back  [ESC]'}</div>
+      <BackButton onBack={onBack} />
     </div>
   )
 }

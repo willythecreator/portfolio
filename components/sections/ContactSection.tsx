@@ -3,6 +3,8 @@
 import { useEffect, useCallback } from 'react'
 import { ABOUT } from '@/lib/data/about'
 import { useSpin } from '@/lib/FrameTicker'
+import SectionHeader from '@/components/ui/SectionHeader'
+import BackButton from '@/components/ui/BackButton'
 
 interface ContactSectionProps {
   onBack: () => void
@@ -32,10 +34,12 @@ export default function ContactSection({ onBack }: ContactSectionProps) {
 
   return (
     <div className="section about">
-      <div className="section-header">
-        <div className="section-title">╔══ COMMS ══╗</div>
-        <div className="section-divider">╚{'═'.repeat(46)}╝</div>
-      </div>
+      <SectionHeader
+        title="Contact"
+        subtitle="Easy ways to reach me. Click any link below."
+        path="Home / Contact"
+        onBack={onBack}
+      />
 
       <div className="about-block">
         <div><span className="about-prompt">willy@arcbyte-os:~$ </span><span className="about-cmd">open /dev/comms</span><span style={{ color: 'var(--arcbyte-green)' }}>{spinChar}</span></div>
@@ -60,7 +64,7 @@ export default function ContactSection({ onBack }: ContactSectionProps) {
         <div className="about-value">Include context, goal, and timeline for fastest response.</div>
       </div>
 
-      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBack() } }}>{'< cd /back  [ESC]'}</div>
+      <BackButton onBack={onBack} />
     </div>
   )
 }

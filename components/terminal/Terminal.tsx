@@ -18,7 +18,7 @@ interface TermLine {
 export default function Terminal({ onBack, onNavigate }: TerminalProps) {
   const [lines, setLines] = useState<TermLine[]>([
         { type: 'success', text: 'ArcByte OS Terminal v0.97' },
-        { type: 'output', text: 'Type "help" to list available commands.\n' },
+        { type: 'output', text: 'New here? Try: help, projects, about, contact, or exit.\n' },
       ])
   const [input, setInput] = useState('')
   const [cwd, setCwd] = useState('/')
@@ -309,7 +309,6 @@ export default function Terminal({ onBack, onNavigate }: TerminalProps) {
     const filePath = nanoFile
     const parts = filePath.split('/').filter(Boolean)
     const root = structuredClone(fs.current)
-    let current = root.children?.[''] as undefined
     // walk from actual root
     let node = root
     for (let i = 0; i < parts.length - 1; i++) {

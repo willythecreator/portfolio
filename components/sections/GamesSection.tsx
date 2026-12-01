@@ -3,6 +3,8 @@
 import { useEffect, useCallback } from 'react'
 import { GAMES } from '@/lib/data/games'
 import { useNav } from '@/lib/NavigationProvider'
+import SectionHeader from '@/components/ui/SectionHeader'
+import BackButton from '@/components/ui/BackButton'
 
 interface GamesSectionProps {
   onBack: () => void
@@ -36,13 +38,15 @@ export default function GamesSection({ onBack, onPlayGame }: GamesSectionProps) 
 
   return (
     <div className="section">
-      <div className="section-header">
-        <div className="section-title">╔══ GAMES ══╗</div>
-        <div className="section-divider">╚{'═'.repeat(46)}╝</div>
-      </div>
+      <SectionHeader
+        title="Games"
+        subtitle="Pick a game and press Play. Works with keyboard, mouse, or touch."
+        path="Home / Games"
+        onBack={onBack}
+      />
 
-      <div style={{ fontSize: 11, color: 'var(--arcbyte-green-dim)', marginBottom: 8 }}>
-        ←→↑↓: navigate &middot; SPACE / TAP: play &middot; ESC: back
+      <div className="section-hint">
+        Tip: use arrow keys/WASD to select, Enter to play, Esc to go back.
       </div>
 
       <div className="games-grid">
@@ -60,7 +64,7 @@ export default function GamesSection({ onBack, onPlayGame }: GamesSectionProps) 
             <div className="game-card-title">{'> '}{game.name}</div>
             <div className="game-card-desc">{game.description}</div>
             <div className="game-card-status">
-              {game.status === 'playable' ? '[ TAP / SPACE TO PLAY ]' : '[ COMING SOON ]'}
+              {game.status === 'playable' ? '▶ Play' : 'Coming soon'}
             </div>
           </div>
         ))}

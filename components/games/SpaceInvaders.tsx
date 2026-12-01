@@ -1,4 +1,5 @@
-ï»¿'use client'
+import BackButton from '@/components/ui/BackButton'
+'use client'
 
 import { useEffect, useRef, useCallback } from 'react'
 import TouchControls, { type JoystickVector } from './TouchControls'
@@ -203,8 +204,8 @@ export default function SpaceInvaders({ onBack }: SpaceInvadersProps) {
       const spd = 7
       const { x: ax, y: ay } = s.axis
       if (Math.hypot(ax, ay) > 0.01) {
-        // Joystick analÃ³gico: el vector llega normalizado, tambiÃ©n en
-        // diagonal, asÃ­ que la velocidad mÃ¡xima sigue siendo `spd`.
+        // Joystick analógico: el vector llega normalizado, también en
+        // diagonal, así que la velocidad máxima sigue siendo `spd`.
         s.player.x += spd * ax
         s.player.y += spd * ay
       } else {
@@ -468,7 +469,7 @@ export default function SpaceInvaders({ onBack }: SpaceInvadersProps) {
       ctx.fillStyle = '#33ff66'
       ctx.font = '12px "Share Tech Mono", monospace'
       ctx.fillText('SCORE:' + s.score, 12, 20)
-      ctx.fillText('LIVES:' + 'â™¥'.repeat(s.lives), 12, 38)
+      ctx.fillText('LIVES:' + '?'.repeat(s.lives), 12, 38)
       ctx.fillText('LEVEL:' + s.level, CANVAS_W - 82, 20)
       ctx.fillText('WPN:' + s.weapon.toUpperCase(), CANVAS_W - 102, 38)
 
@@ -543,7 +544,7 @@ export default function SpaceInvaders({ onBack }: SpaceInvadersProps) {
         onTouchMove={(e) => e.preventDefault()}
       />
       <div className="space-invaders-controls">
-        JOYSTICK / WASD / ARROWS: move Â· SPACE/X: shoot Â· ENTER: pause/restart Â· ESC/BKSP: back
+        JOYSTICK / WASD / ARROWS: move · SPACE/X: shoot · ENTER: pause/restart · ESC/BKSP: back
       </div>
       <TouchControls
         zone={{
@@ -555,7 +556,7 @@ export default function SpaceInvaders({ onBack }: SpaceInvadersProps) {
           joystick: true,
         }}
       />
-      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onBack() } }}>{'< cd /back  [BKSP]'}</div>
+      <BackButton onBack={onBack} label="Back to games" shortcut="Bksp" />
     </div>
   )
 }

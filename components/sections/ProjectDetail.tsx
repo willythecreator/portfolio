@@ -3,6 +3,8 @@
 import { useEffect, useCallback, useState, useMemo, type CSSProperties } from 'react'
 import { PROJECTS, getProjectStatusLabel } from '@/lib/data/projects'
 import { useFrame } from '@/lib/FrameTicker'
+import SectionHeader from '@/components/ui/SectionHeader'
+import BackButton from '@/components/ui/BackButton'
 
 interface ProjectDetailProps {
   slug: string
@@ -59,8 +61,8 @@ export default function ProjectDetail({ slug, onBack }: ProjectDetailProps) {
   if (!project) {
     return (
       <div className="section">
-        <div className="section-title">PROJECT NOT FOUND</div>
-      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBack() } }}>{'< cd /back  [ESC]'}</div>
+        <SectionHeader title="Project not found" subtitle="That project link doesn’t exist." path="Home / Projects / ?" onBack={onBack} backLabel="Back to projects" />
+        <BackButton onBack={onBack} label="Back to projects" />
       </div>
     )
   }
@@ -91,16 +93,20 @@ export default function ProjectDetail({ slug, onBack }: ProjectDetailProps) {
 
   return (
     <div className="section">
-      <div className="section-header">
-        <div className="section-title">╔══ {project.name.toUpperCase().slice(0, 48)} ══╗</div>
-        <div className="section-divider">╚{'═'.repeat(54)}╝</div>
-      </div>
+      <SectionHeader
+        title={project.name}
+        subtitle={project.description}
+        path={`Home / Projects / ${project.name}`}
+        onBack={onBack}
+        backLabel="Back to projects"
+      />
 
       {hasAnimation ? (
         <div className="project-detail" style={{ flexWrap: 'wrap', flexDirection: 'column' }}>
           <div className="project-detail-ascii frame frame-focused" data-label="[ VISUALIZATION ]">
             <pre
               className="ascii-art"
+              aria-label={`${project.name} ASCII visualization`}
               style={artCols ? ({ '--ascii-cols': artCols } as CSSProperties) : undefined}
             >
               {asciiContent}
@@ -114,7 +120,7 @@ export default function ProjectDetail({ slug, onBack }: ProjectDetailProps) {
         </div>
       )}
 
-      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBack() } }}>{'< cd /back  [ESC]'}</div>
+      <BackButton onBack={onBack} label="Back to projects" />
     </div>
   )
 }

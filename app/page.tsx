@@ -13,6 +13,7 @@ import GamesSection from '@/components/sections/GamesSection'
 import Terminal from '@/components/terminal/Terminal'
 import ContactSection from '@/components/sections/ContactSection'
 import ChangelogSection from '@/components/sections/ChangelogSection'
+import BackButton from '@/components/ui/BackButton'
 import { skullArt } from '@/lib/ascii-art/skull'
 import { rotateSkullArt } from '@/lib/ascii-art/rotate-skull'
 import { FrameTicker } from '@/lib/FrameTicker'
@@ -194,7 +195,7 @@ function AppContent() {
         {state.view === 'neofetch' && (
           <>
             <Neofetch />
-            <div className="back-link" role="button" tabIndex={0} onClick={goBack} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goBack() } }}>{'< cd /back  [ESC]'}</div>
+            <BackButton onBack={goBack} />
           </>
         )}
         {state.view === 'contact' && <ContactSection onBack={goBack} />}

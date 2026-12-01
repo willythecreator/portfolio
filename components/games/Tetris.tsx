@@ -1,3 +1,4 @@
+import BackButton from '@/components/ui/BackButton'
 'use client'
 
 import { useEffect, useRef, useCallback } from 'react'
@@ -654,7 +655,7 @@ export default function Tetris({ onBack }: TetrisProps) {
           ],
         }}
       />
-      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onBack() } }}>{'< cd /back  [BKSP]'}</div>
+      <BackButton onBack={onBack} label="Back to games" shortcut="Bksp" />
     </div>
   )
 }
