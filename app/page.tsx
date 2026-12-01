@@ -65,14 +65,7 @@ function AppContent() {
   const [state, setState] = useState<ViewState>({ view: 'boot' })
   const nav = useNav()
 
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(BOOT_SEEN_KEY) === '1') {
-        const id = window.setTimeout(() => setState({ view: 'menu' }), 0)
-        return () => window.clearTimeout(id)
-      }
-    } catch {}
-  }, [])
+  // Always show boot/scan presentation on open.
 
   const markBootSeen = useCallback(() => {
     try { localStorage.setItem(BOOT_SEEN_KEY, '1') } catch {}
