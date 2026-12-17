@@ -61,16 +61,19 @@ export default function GamesSection({ onBack, onPlayGame }: GamesSectionProps) 
             onMouseEnter={() => nav.setFocused(i)}
             onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && game.status === 'playable') { e.preventDefault(); onPlayGame(game.id) } }}
           >
-            <div className="game-card-title">{'> '}{game.name}</div>
+            <div className="game-card-top">
+              <div className="game-card-title">{game.name}</div>
+              <div className={`game-card-badge ${game.status === 'playable' ? 'is-playable' : ''}`}>{game.status === 'playable' ? 'READY' : 'SOON'}</div>
+            </div>
             <div className="game-card-desc">{game.description}</div>
             <div className="game-card-status">
-              {game.status === 'playable' ? '▶ Play' : 'Coming soon'}
+              {game.status === 'playable' ? '▶ Play now' : 'Coming soon'}
             </div>
           </div>
         ))}
       </div>
 
-      <div className="back-link" role="button" tabIndex={0} onClick={onBack} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBack() } }}>{'< cd /back  [ESC]'}</div>
+      <BackButton onBack={onBack} />
     </div>
   )
 }

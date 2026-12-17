@@ -114,13 +114,15 @@ export default function ProjectsSection({ onBack, onSelectProject }: ProjectsSec
               onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !locked) { e.preventDefault(); onSelectProject(project.slug) } }}
             >
               <div className="project-card-topline">
-                <div className="project-card-name">{'> '}{project.name}</div>
-                <span className={`project-status project-status-${project.status}`}>[{getProjectStatusLabel(project.status)}]</span>
+                <div className="project-card-name">{project.name}</div>
+                <span className={`project-status project-status-${project.status}`}>{getProjectStatusLabel(project.status)}</span>
               </div>
               <div className="project-card-desc">{project.description}</div>
               <div className="project-card-tech">{project.tech.join(' / ')}</div>
-              {project.featured && <div className="project-card-featured">★ FEATURED</div>}
-              {locked && <div className="project-card-lock-note">Details unlock when public.</div>}
+              {project.featured && <div className="project-card-featured">★ Featured</div>}
+              <div className={`project-card-cta ${locked ? 'is-locked' : ''}`}>
+                {locked ? 'Locked for now' : 'Open project →'}
+              </div>
             </div>
           )
         })}
