@@ -95,9 +95,8 @@ export default function AboutSection({ onBack }: AboutSectionProps) {
         <Prompt cmd="cat contact.txt" spin={spinChar} />
         <br />
         <div><span className="about-label">GitHub:</span> <a className="project-link" href={ABOUT.social.github} target="_blank" rel="noopener noreferrer">{ABOUT.social.github}</a></div>
-        <div style={{ marginTop: 8 }}><span className="about-label">Discord:</span> <span className="about-value">{ABOUT.social.discord}</span></div>
         <div style={{ marginTop: 8 }}><span className="about-label">Email:</span> <a className="project-link" href={`mailto:${ABOUT.social.email}`}>{ABOUT.social.email}</a></div>
-        <div style={{ marginTop: 8 }}><span className="about-label">Resume:</span> <a className="project-link" href={ABOUT.resumePath}>resume.txt</a></div>
+        <div style={{ marginTop: 8 }}><span className="about-label">Resume:</span> <span className="about-value">Available on request</span></div>
       </div>
 
       <div className="about-philosophy">

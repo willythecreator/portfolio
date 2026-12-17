@@ -87,7 +87,7 @@ export default function Terminal({ onBack, onNavigate }: TerminalProps) {
           { type: 'output', text: '  neofetch          Display system information' },
           { type: 'output', text: '  open <view>       Open view (projects/about/contact/changelog/games)' },
           { type: 'output', text: '  mail              Show contact channels' },
-          { type: 'output', text: '  resume            Show resume path' },
+          { type: 'output', text: '  resume            Resume info' },
           { type: 'output', text: '  matrix            ???' },
           { type: 'output', text: '  sudo <cmd>        Execute as superuser' },
           { type: 'output', text: '  exit              Return to menu' },
@@ -258,11 +258,15 @@ export default function Terminal({ onBack, onNavigate }: TerminalProps) {
 
       case 'mail':
       case 'contact':
-        addLines({ type: 'output', text: `GitHub:  ${ABOUT.social.github}` }, { type: 'output', text: `Discord: ${ABOUT.social.discord}` }, { type: 'output', text: `Email:   ${ABOUT.social.email}` })
+        addLines(
+          { type: 'output', text: `GitHub: ${ABOUT.social.github}` },
+          { type: 'output', text: `Email:  ${ABOUT.social.email}` },
+          { type: 'output', text: 'Resume: (empty)' }
+        )
         break
 
       case 'resume':
-        addLines({ type: 'output', text: `Resume: ${ABOUT.resumePath}` }, { type: 'output', text: 'Open from About/Contact or browser path /resume.txt' })
+        addLines({ type: 'output', text: 'Resume: (empty)' })
         break
 
       case 'matrix':

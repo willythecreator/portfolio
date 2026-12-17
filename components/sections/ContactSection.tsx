@@ -27,9 +27,8 @@ export default function ContactSection({ onBack }: ContactSectionProps) {
 
   const rows = [
     { label: 'GitHub', value: ABOUT.social.github, href: ABOUT.social.github },
-    { label: 'Discord', value: ABOUT.social.discord, href: `https://discord.com/users/${ABOUT.social.discord}` },
     { label: 'Email', value: ABOUT.social.email, href: `mailto:${ABOUT.social.email}` },
-    { label: 'Resume', value: 'resume.txt', href: ABOUT.resumePath },
+    { label: 'Resume', value: 'Available on request', href: ABOUT.resumePath },
   ]
 
   return (
@@ -60,8 +59,8 @@ export default function ContactSection({ onBack }: ContactSectionProps) {
       <div className="about-block">
         <div><span className="about-prompt">willy@arcbyte-os:~$ </span><span className="about-cmd">cat transmission.txt</span></div>
         <br />
-        <div className="about-value">Preferred channel: GitHub issues/DMs or Discord.</div>
-        <div className="about-value">Include context, goal, and timeline for fastest response.</div>
+        <div className="about-value">Preferred channel: GitHub or email.</div>
+        <div className="about-value">Include context, goal, and timeline for the fastest response.</div>
       </div>
 
       <BackButton onBack={onBack} />

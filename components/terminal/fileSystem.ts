@@ -123,21 +123,14 @@ Learning:   CS50, LLMs, AI security`,
                 type: 'file',
                 name: 'contact.txt',
                 content: `GitHub:   github.com/willythecreator
-Discord:  willythecreator
-Email:    willy@arcbyte.dev
-Resume:   /resume.txt
+Email:    willsetz@protonmail.com
+Resume:   available on request
 Location: Madrid, Spain`,
               },
               'resume.txt': {
                 type: 'file',
                 name: 'resume.txt',
-                content: `Willy (willythecreator) — Madrid, Spain
-Systems / Emulation / Computational Physics
-
-Stack: C, C++, Python, Java, Rust, JavaScript, TypeScript
-Featured: Advance-Pocket (GBA emulator), Schwarzschild Geodesic Tracer
-GitHub: https://github.com/willythecreator
-Email: willy@arcbyte.dev`,
+                content: ``,
               },
             },
           },

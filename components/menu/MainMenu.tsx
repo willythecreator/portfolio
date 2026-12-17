@@ -24,7 +24,7 @@ const ITEMS: MenuItemData[] = [
   { icon: '//', title: 'PROJECTS', description: `${PUBLIC_PROJECTS.length} public / ${PROJECTS.length} total projects. Featured: ${featured}.` },
   { icon: '>>', title: 'GAMES', description: 'Playable CRT minigames: Space Invaders, Tetris, Pac-Man, and DOOM.' },
   { icon: '[]', title: 'ABOUT', description: `Who is behind ArcByte OS. Now building: ${ABOUT.currentlyBuilding.title}.` },
-  { icon: '<>', title: 'CONTACT', description: 'GitHub, Discord, email, and resume — easy ways to reach me.' },
+  { icon: '<>', title: 'CONTACT', description: 'GitHub, email, and resume (on request) — easy ways to reach me.' },
   { icon: '::', title: 'SYSTEM', description: 'System info, neofetch, and the ArcByte OS changelog.' },
 ]
 

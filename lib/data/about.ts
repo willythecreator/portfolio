@@ -25,8 +25,7 @@ export const ABOUT = {
   },
   social: {
     github: 'https://github.com/willythecreator',
-    discord: 'willythecreator',
-    email: 'willy@arcbyte.dev',
+    email: 'willsetz@protonmail.com',
   },
   resumePath: '/resume.txt',
   currentlyBuilding: {
