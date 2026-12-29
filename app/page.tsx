@@ -20,100 +20,102 @@ import { FrameTicker } from '@/lib/FrameTicker'
 import { NavigationProvider, useNav } from '@/lib/NavigationProvider'
 
 const GameLoading = () => (
-  <div style={{ padding: '40px', textAlign: 'center', color: 'var(--arcbyte-green-dim)' }}>
+  <div style={{ padding: 40, textAlign: 'center', color: 'var(--arcbyte-green-dim)' }}>
     [MOUNTING CARTRIDGE...]
   </div>
 )
-
-const BOOT_SEEN_KEY = 'arcbyte-boot-seen-v1'
 
 const SpaceInvaders = dynamic(() => import('@/components/games/SpaceInvaders'), { ssr: false, loading: GameLoading })
 const Tetris = dynamic(() => import('@/components/games/Tetris'), { ssr: false, loading: GameLoading })
 const PacMan = dynamic(() => import('@/components/games/PacMan'), { ssr: false, loading: GameLoading })
 const Doom = dynamic(() => import('@/components/games/Doom'), { ssr: false, loading: GameLoading })
 
-type ViewState =
-  | { view: 'boot' }
-  | { view: 'scan' }
-  | { view: 'menu' }
-  | { view: 'about' }
-  | { view: 'projects' }
-  | { view: 'project-detail'; slug: string }
-  | { view: 'games' }
-  | { view: 'space-invaders' }
-  | { view: 'tetris' }
-  | { view: 'pac-man' }
-  | { view: 'doom' }
-  | { view: 'terminal' }
-  | { view: 'neofetch' }
-  | { view: 'contact' }
-  | { view: 'changelog' }
+const BOOT_SEEN_KEY = 'arcbyte-boot-seen-v1'
 
-const TOP_VIEWS: Array<Exclude<ViewState, { view: 'project-detail' }>['view']> = [
-  'menu', 'about', 'projects', 'games', 'space-invaders', 'tetris', 'pac-man', 'doom', 'terminal', 'neofetch', 'contact', 'changelog'
-]
+// one list for views and their titles
+const TITLES = {
+  boot: 'Booting',
+  scan: 'Scanning',
+  menu: '',
+  about: 'About',
+  projects: 'Projects',
+  'project-detail': 'Project',
+  games: 'Games',
+  'space-invaders': 'Space Invaders',
+  tetris: 'Tetris',
+  'pac-man': 'Pac-Man',
+  doom: 'DOOM',
+  terminal: 'Terminal',
+  neofetch: 'System',
+  contact: 'Contact',
+  changelog: 'Changelog',
+}
+
+type View = keyof typeof TITLES
+type ViewState = { view: View; slug?: string }
+
+const isView = (v: string): v is View => Object.hasOwn(TITLES, v)
 
 function viewFromHash(hash: string): ViewState {
   const h = hash.replace(/^#/, '')
-  if (h.startsWith('project/')) return { view: 'project-detail', slug: decodeURIComponent(h.slice('project/'.length)) }
-  if (h === 'menu' || h === '') return { view: 'menu' }
-  if ((TOP_VIEWS as readonly string[]).includes(h)) return { view: h as Exclude<ViewState, { view: 'project-detail' }>['view'] }
-  return { view: 'menu' }
+  if (h.startsWith('project/')) {
+    const raw = h.slice('project/'.length)
+    try {
+      return { view: 'project-detail', slug: decodeURIComponent(raw) }
+    } catch {
+      return { view: 'menu' }
+    }
+  }
+  if (!isView(h) || h === 'boot' || h === 'scan' || h === 'project-detail') return { view: 'menu' }
+  return { view: h }
+}
+
+function markBootSeen() {
+  try { localStorage.setItem(BOOT_SEEN_KEY, '1') } catch {}
 }
 
 function AppContent() {
   const [state, setState] = useState<ViewState>({ view: 'boot' })
   const nav = useNav()
 
-  // Always show boot/scan presentation on open.
-
-  const markBootSeen = useCallback(() => {
-    try { localStorage.setItem(BOOT_SEEN_KEY, '1') } catch {}
+  // skip the intro for direct links and returning visitors
+  useEffect(() => {
+    const { hash } = window.location
+    let seen = false
+    try { seen = localStorage.getItem(BOOT_SEEN_KEY) === '1' } catch {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (hash || seen) setState(viewFromHash(hash))
   }, [])
 
   const navigate = useCallback((view: string, data?: unknown) => {
+    if (!isView(view)) return
     nav.setFocused(0)
-    if (view === 'project-detail' && typeof data === 'string') {
-      try { history.pushState({ view: 'project-detail', slug: data }, '', `#project/${encodeURIComponent(data)}`) } catch {}
-      setState({ view: 'project-detail', slug: data })
-      return
+
+    const slug = view === 'project-detail' && typeof data === 'string' ? data : undefined
+    if (view === 'project-detail' && !slug) return
+
+    if (view !== 'boot' && view !== 'scan') {
+      const hash = slug ? `#project/${encodeURIComponent(slug)}` : `#${view}`
+      try { history.pushState({ inApp: true }, '', hash) } catch {}
     }
-    const allowed: Array<ViewState['view']> = ['boot','scan','menu','about','projects','games','space-invaders','tetris','pac-man','doom','terminal','neofetch','contact','changelog']
-    if (allowed.includes(view as ViewState['view'])) {
-      const target = view as Exclude<ViewState, { view: 'project-detail' }>['view']
-      if (target !== 'boot' && target !== 'scan') {
-        try { history.pushState({ view: target }, '', target === 'menu' ? '#menu' : `#${target}`) } catch {}
-      }
-      if (target === 'menu') markBootSeen()
-      setState({ view: target })
-    }
-  }, [nav, markBootSeen])
+    if (view === 'menu') markBootSeen()
+    setState({ view, slug })
+  }, [nav])
 
   const goBack = useCallback(() => {
     nav.setFocused(0)
-    if (window.history.length > 1) {
+    // only go back if the previous entry is part of this site
+    if (window.history.state?.inApp) {
       window.history.back()
       return
     }
+    window.history.replaceState({}, '', '#menu')
     setState({ view: 'menu' })
   }, [nav])
 
   useEffect(() => {
-    document.body.style.overflow = state.view === 'terminal' ? 'hidden' : ''
-  }, [state.view])
-
-  useEffect(() => {
-    const onPopState = (e: PopStateEvent) => {
+    const onPopState = () => {
       nav.setFocused(0)
-      const s = e.state as { view?: unknown; slug?: unknown } | null
-      if (s?.view === 'project-detail' && typeof s.slug === 'string') {
-        setState({ view: 'project-detail', slug: s.slug })
-        return
-      }
-      if (typeof s?.view === 'string') {
-        setState(viewFromHash('#' + s.view))
-        return
-      }
       setState(viewFromHash(window.location.hash))
     }
     window.addEventListener('popstate', onPopState)
@@ -121,78 +123,45 @@ function AppContent() {
   }, [nav])
 
   useEffect(() => {
-    const titles: Record<string, string> = {
-      menu: 'ArcByte OS',
-      about: 'About — ArcByte OS',
-      projects: 'Projects — ArcByte OS',
-      games: 'Games — ArcByte OS',
-      terminal: 'Terminal — ArcByte OS',
-      neofetch: 'System — ArcByte OS',
-      contact: 'Contact — ArcByte OS',
-      changelog: 'Changelog — ArcByte OS',
-      'space-invaders': 'Space Invaders — ArcByte OS',
-      tetris: 'Tetris — ArcByte OS',
-      'pac-man': 'Pac-Man — ArcByte OS',
-      doom: 'DOOM — ArcByte OS',
-      boot: 'Booting — ArcByte OS',
-      scan: 'Scanning — ArcByte OS',
-    }
-    document.title = state.view === 'project-detail' ? `Project — ArcByte OS` : (titles[state.view] || 'ArcByte OS')
+    document.body.style.overflow = state.view === 'terminal' ? 'hidden' : ''
+    const title = TITLES[state.view]
+    document.title = title ? `${title} — ArcByte OS` : 'ArcByte OS'
   }, [state.view])
+
+  const finishScan = () => {
+    markBootSeen()
+    try { history.replaceState({}, '', '#menu') } catch {}
+    setState({ view: 'menu' })
+  }
+
+  const toGames = () => navigate('games')
+  const { view, slug } = state
 
   return (
     <main>
-      <CRTShell view={state.view}>
-        {state.view === 'boot' && (
-          <BootSequence onComplete={() => { markBootSeen(); setState({ view: 'scan' }) }} />
+      <CRTShell view={view}>
+        {view === 'boot' && <BootSequence onComplete={() => setState({ view: 'scan' })} />}
+        {view === 'scan' && <ScanSequence art={skullArt} artFrames={rotateSkullArt} onComplete={finishScan} />}
+        {view === 'menu' && <MainMenu onNavigate={navigate} />}
+        {view === 'about' && <AboutSection onBack={goBack} />}
+        {view === 'projects' && (
+          <ProjectsSection onBack={goBack} onSelectProject={(s) => navigate('project-detail', s)} />
         )}
-        {state.view === 'scan' && (
-          <ScanSequence art={skullArt} artFrames={rotateSkullArt} onComplete={() => { markBootSeen(); try { history.replaceState({ view: 'menu' }, '', '#menu') } catch {} setState({ view: 'menu' }) }} />
-        )}
-        {state.view === 'menu' && (
-          <MainMenu onNavigate={navigate} />
-        )}
-        {state.view === 'about' && (
-          <AboutSection onBack={goBack} />
-        )}
-        {state.view === 'projects' && (
-          <ProjectsSection
-            onBack={goBack}
-            onSelectProject={(slug) => navigate('project-detail', slug)}
-          />
-        )}
-        {state.view === 'project-detail' && (
-          <ProjectDetail slug={state.slug} onBack={goBack} />
-        )}
-        {state.view === 'games' && (
-          <GamesSection
-            onBack={goBack}
-            onPlayGame={(id) => navigate(id)}
-          />
-        )}
-        {state.view === 'space-invaders' && (
-          <SpaceInvaders onBack={() => navigate('games')} />
-        )}
-        {state.view === 'tetris' && (
-          <Tetris onBack={() => navigate('games')} />
-        )}
-        {state.view === 'pac-man' && (
-          <PacMan onBack={() => navigate('games')} />
-        )}
-        {state.view === 'doom' && (
-          <Doom onBack={() => navigate('games')} />
-        )}
-        {state.view === 'terminal' && (
-          <Terminal onBack={goBack} onNavigate={navigate} />
-        )}
-        {state.view === 'neofetch' && (
+        {view === 'project-detail' && slug && <ProjectDetail slug={slug} onBack={goBack} />}
+        {view === 'games' && <GamesSection onBack={goBack} onPlayGame={(id) => navigate(id)} />}
+        {view === 'space-invaders' && <SpaceInvaders onBack={toGames} />}
+        {view === 'tetris' && <Tetris onBack={toGames} />}
+        {view === 'pac-man' && <PacMan onBack={toGames} />}
+        {view === 'doom' && <Doom onBack={toGames} />}
+        {view === 'terminal' && <Terminal onBack={goBack} onNavigate={navigate} />}
+        {view === 'neofetch' && (
           <>
             <Neofetch />
             <BackButton onBack={goBack} />
           </>
         )}
-        {state.view === 'contact' && <ContactSection onBack={goBack} />}
-        {state.view === 'changelog' && <ChangelogSection onBack={goBack} />}
+        {view === 'contact' && <ContactSection onBack={goBack} />}
+        {view === 'changelog' && <ChangelogSection onBack={goBack} />}
       </CRTShell>
     </main>
   )
