@@ -1,57 +1,49 @@
 'use client'
-import type { CSSProperties, PointerEvent } from 'react'
-import BlackHole from './BlackHole'
+import type { CSSProperties, KeyboardEvent } from 'react'
+import Sprite, { pixelFont } from '../pixel/Sprite'
 import { FEATURED_PROJECTS, PUBLIC_PROJECTS } from '@/lib/data/projects'
-import './home.css'
+import '../arcade.css'
 
-const SHOWN = [...new Set([...FEATURED_PROJECTS, ...PUBLIC_PROJECTS])].slice(0, 5)
-const TECH = [...new Set(SHOWN.flatMap((p) => p.tech))]
-const SECTIONS = ['about', 'terminal', 'games', 'contact', 'changelog']
+const COLORS = ['#ff2a6d', '#05d9e8', '#ffe600', '#39ff14', '#b967ff']
+const SHOWN = [...new Set([...FEATURED_PROJECTS, ...PUBLIC_PROJECTS])].slice(0, 4)
+const MODES = ['projects', 'games', 'terminal', 'about', 'contact']
 
-function spotlight(e: PointerEvent<HTMLElement>) {
-  const box = e.currentTarget.getBoundingClientRect()
-  e.currentTarget.style.setProperty('--x', `${e.clientX - box.left}px`)
-  e.currentTarget.style.setProperty('--y', `${e.clientY - box.top}px`)
+function arrows(e: KeyboardEvent<HTMLElement>) {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+  e.preventDefault()
+  const items = [...e.currentTarget.querySelectorAll('button')]
+  const now = items.indexOf(document.activeElement as HTMLButtonElement)
+  const next = now + (e.key === 'ArrowDown' ? 1 : -1)
+  items[(next + items.length) % items.length].focus()
 }
 
 export default function MainMenu({ onNavigate }: { onNavigate: (view: string, data?: unknown) => void }) {
   return (
-    <div className="hx">
-      <nav className="hx-nav">
-        {SECTIONS.map((s) => <button key={s} onClick={() => onNavigate(s)}>./{s}</button>)}
-      </nav>
-
-      <header className="hx-hero">
-        <BlackHole />
-        <div className="hx-intro">
-          <p>Willy · developer</p>
-          <h1 data-text="ArcByte OS">ArcByte OS</h1>
-          <p>Emulators, physics simulations and low-level code.</p>
-          <div className="hx-actions">
-            <button className="hx-primary" onClick={() => onNavigate('projects')}>Explore projects</button>
-            <button onClick={() => onNavigate('contact')}>Contact me</button>
-          </div>
-        </div>
-      </header>
-
-      <div className="hx-marquee" aria-hidden="true">
-        <div>{[...TECH, ...TECH].map((t, i) => <span key={i}>{t} ✦</span>)}</div>
+    <div className={`ar ${pixelFont.className}`}>
+      <div className="ar-hud"><span>1UP WILLY</span><span>CREDIT 01</span></div>
+      <h1>ARCBYTE</h1>
+      <p style={{ fontSize: 10 }}>EMULATORS · PHYSICS · LOW LEVEL</p>
+      <div className="ar-army">
+        {COLORS.map((c) => <Sprite key={c} color={c} />)}
       </div>
 
-      <h2>Selected work</h2>
-      {SHOWN.map((p, i) => (
-        <button
-          key={p.slug}
-          className="hx-row"
-          style={{ '--i': i } as CSSProperties}
-          onPointerMove={spotlight}
-          onClick={() => onNavigate('project-detail', p.slug)}
-        >
-          <em>0{i + 1}</em>
-          <span><strong>{p.name}</strong><small>{p.description}</small><small>{p.tech.join(' · ')}</small></span>
-          <b aria-hidden="true">→</b>
-        </button>
-      ))}
+      <h2>SELECT MODE</h2>
+      <nav className="ar-menu" onKeyDown={arrows}>
+        {MODES.map((m, i) => (
+          <button key={m} autoFocus={i === 0} onClick={() => onNavigate(m)}>{m.toUpperCase()}</button>
+        ))}
+      </nav>
+
+      <h2>SELECT CARTRIDGE</h2>
+      <div className="ar-grid">
+        {SHOWN.map((p, i) => (
+          <button key={p.slug} className="ar-cart" style={{ '--c': COLORS[i] } as CSSProperties}
+            onClick={() => onNavigate('project-detail', p.slug)}>
+            {p.name}
+            <p>{p.description}</p>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

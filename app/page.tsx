@@ -66,20 +66,21 @@ function viewFromHash(hash: string): ViewState {
 }
 
 function markBootSeen() {
-  try { localStorage.setItem(BOOT_SEEN_KEY, '1') } catch {}
+  try { sessionStorage.setItem(BOOT_SEEN_KEY, '1') } catch {}
 }
 
 function AppContent() {
   const [state, setState] = useState<ViewState>({ view: 'boot' })
   const nav = useNav()
 
-  // skip the loader for direct links and returning visitors
+  // skip the loader for direct links and after it has played in this tab
   useEffect(() => {
     const { hash } = window.location
     let seen = false
-    try { seen = localStorage.getItem(BOOT_SEEN_KEY) === '1' } catch {}
+    try { seen = sessionStorage.getItem(BOOT_SEEN_KEY) === '1' } catch {}
+    const direct = hash !== '' && hash !== '#menu'
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (hash || seen) setState(viewFromHash(hash))
+    if (direct || seen) setState(viewFromHash(hash))
   }, [])
 
   const navigate = useCallback((view: string, data?: unknown) => {
@@ -96,16 +97,19 @@ function AppContent() {
     setState({ view, slug })
   }, [nav])
 
-  const goBack = useCallback(() => {
+  // go back if the previous entry is ours, otherwise replace with the parent view
+  const backTo = useCallback((parent: View) => {
     nav.setFocused(0)
-    // only go back if the previous entry is part of this site
     if (window.history.state?.inApp) {
       window.history.back()
       return
     }
-    window.history.replaceState({}, '', '#menu')
-    setState({ view: 'menu' })
+    window.history.replaceState({}, '', `#${parent}`)
+    setState({ view: parent })
   }, [nav])
+
+  const goBack = useCallback(() => backTo('menu'), [backTo])
+  const toGames = useCallback(() => backTo('games'), [backTo])
 
   useEffect(() => {
     const onPopState = () => {
@@ -128,7 +132,6 @@ function AppContent() {
     setState({ view: 'menu' })
   }, [])
 
-  const toGames = () => navigate('games')
   const { view, slug } = state
 
   return (
