@@ -1,48 +1,65 @@
 'use client'
-import type { CSSProperties, KeyboardEvent } from 'react'
-import Sprite, { pixelFont } from '../pixel/Sprite'
+import { useState, type KeyboardEvent } from 'react'
+import Typed, { termFont } from '../Typed'
 import { FEATURED_PROJECTS, PUBLIC_PROJECTS } from '@/lib/data/projects'
-import '../arcade.css'
+import '../terminal.css'
 
-const COLORS = ['#ff2a6d', '#05d9e8', '#ffe600', '#39ff14', '#b967ff']
-const SHOWN = [...new Set([...FEATURED_PROJECTS, ...PUBLIC_PROJECTS])].slice(0, 4)
-const MODES = ['projects', 'games', 'terminal', 'about', 'contact']
+const FILES = [...new Set([...FEATURED_PROJECTS, ...PUBLIC_PROJECTS])].slice(0, 4).map((p) => ({
+  label: `${p.slug}.dat`,
+  info: `${p.name}\n${p.description}\nLANG: ${p.tech.join(', ')}`,
+  view: 'project-detail',
+  slug: p.slug as string | undefined,
+}))
 
-function arrows(e: KeyboardEvent<HTMLElement>) {
-  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
-  e.preventDefault()
-  const items = [...e.currentTarget.querySelectorAll('button')]
-  const now = items.indexOf(document.activeElement as HTMLButtonElement)
-  const next = now + (e.key === 'ArrowDown' ? 1 : -1)
-  items[(next + items.length) % items.length].focus()
-}
+const COMMANDS = [
+  ['projects', 'Full project archive.'],
+  ['about', 'Personnel file: Willy.'],
+  ['terminal', 'Direct shell access.'],
+  ['games', 'Recreational software. Use on company time is prohibited.'],
+  ['contact', 'Open a communication channel.'],
+].map(([view, info]) => ({ label: view, info, view, slug: undefined as string | undefined }))
+
+const ITEMS = [...FILES, ...COMMANDS]
 
 export default function MainMenu({ onNavigate }: { onNavigate: (view: string, data?: unknown) => void }) {
-  return (
-    <div className={`ar ${pixelFont.className}`}>
-      <div className="ar-hud"><span>1UP WILLY</span><span>CREDIT 01</span></div>
-      <h1>ARCBYTE</h1>
-      <p style={{ fontSize: 10 }}>EMULATORS · PHYSICS · LOW LEVEL</p>
-      <div className="ar-army">
-        {COLORS.map((c) => <Sprite key={c} color={c} />)}
-      </div>
+  const [on, setOn] = useState(0)
 
-      <h2>SELECT MODE</h2>
-      <nav className="ar-menu" onKeyDown={arrows}>
-        {MODES.map((m, i) => (
-          <button key={m} autoFocus={i === 0} onClick={() => onNavigate(m)}>{m.toUpperCase()}</button>
+  const arrows = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+    e.preventDefault()
+    const next = (on + (e.key === 'ArrowDown' ? 1 : -1) + ITEMS.length) % ITEMS.length
+    e.currentTarget.querySelectorAll('button')[next].focus()
+  }
+
+  return (
+    <div className={`tm ${termFont.className}`}>
+      <div className="tm-roll" />
+      <div>ArcByte Industries Unified Operating System</div>
+      <div>Personal terminal of Willy, developer</div>
+      <div className="tm-rule" />
+
+      <nav onKeyDown={arrows}>
+        {ITEMS.map((item, i) => (
+          <div key={item.label}>
+            {i === 0 && <div>Recovered files:</div>}
+            {i === FILES.length && <div style={{ marginTop: 14 }}>Commands:</div>}
+            <button
+              className="tm-item"
+              data-on={on === i}
+              autoFocus={i === 0}
+              onFocus={() => setOn(i)}
+              onMouseEnter={() => setOn(i)}
+              onClick={() => onNavigate(item.view, item.slug)}
+            >
+              &gt; [ {item.label} ]
+            </button>
+          </div>
         ))}
       </nav>
 
-      <h2>SELECT CARTRIDGE</h2>
-      <div className="ar-grid">
-        {SHOWN.map((p, i) => (
-          <button key={p.slug} className="ar-cart" style={{ '--c': COLORS[i] } as CSSProperties}
-            onClick={() => onNavigate('project-detail', p.slug)}>
-            {p.name}
-            <p>{p.description}</p>
-          </button>
-        ))}
+      <div className="tm-rule" />
+      <div className="tm-out" aria-live="polite">
+        <Typed key={on} text={ITEMS[on].info} />
       </div>
     </div>
   )

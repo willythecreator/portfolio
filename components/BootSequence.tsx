@@ -1,36 +1,31 @@
 'use client'
-import { useEffect, useState } from 'react'
-import Sprite, { pixelFont } from './pixel/Sprite'
-import './arcade.css'
+import { termFont, useTyped } from './Typed'
+import './terminal.css'
 
-const STEPS = 20
+const LOG = `ARCBYTE INDUSTRIES (TM) UNIFIED OPERATING SYSTEM
+COPYRIGHT 2079 ARCBYTE INDUSTRIES
+-- SERVER 6 --
+
+> POWER ON SELF TEST ............ OK
+> MEMORY 640K ................... OK
+> MOUNTING /PROJECTS ............ OK
+> LOADING PERSONNEL FILE: WILLY . OK
+> ESTABLISHING UPLINK ........... OK
+
+WARNING: UNREGISTERED VISITOR DETECTED.
+ACCESS LEVEL GRANTED: GUEST.
+`
 
 export default function BootSequence({ onComplete }: { onComplete: () => void }) {
-  const [step, setStep] = useState(0)
-  const ready = step >= STEPS
-
-  useEffect(() => {
-    if (ready) return
-    const id = setTimeout(() => setStep((s) => s + 1), 200)
-    return () => clearTimeout(id)
-  }, [step, ready])
+  const { shown, done, skip } = useTyped(LOG, 22)
 
   return (
-    <div className={`ar ar-load ${pixelFont.className}`}>
-      <Sprite color="#05d9e8" size={110} />
-      <div>INSERT COIN... {step * 5}%</div>
-      <div className="ar-bar">
-        {Array.from({ length: STEPS }, (_, i) => (
-          <i key={i} style={{ background: i < step ? '#ffe600' : '#222' }} />
-        ))}
-      </div>
-      {ready ? (
-        <button autoFocus onClick={onComplete} style={{ fontSize: 20, padding: 16 }}>
-          <span className="ar-blink">PRESS START</span>
-        </button>
-      ) : (
-        <button onClick={onComplete} style={{ fontSize: 9 }}>SKIP</button>
-      )}
+    <div className={`tm ${termFont.className}`}>
+      <div className="tm-roll" />
+      <button autoFocus className="tm-boot" onClick={done ? onComplete : skip}>
+        <span className="tm-cursor">{shown}</span>
+        {done && '\n\n[ PRESS ENTER OR TAP TO CONTINUE ]'}
+      </button>
     </div>
   )
 }

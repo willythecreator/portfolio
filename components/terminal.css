@@ -1,0 +1,19 @@
+.content .tm, .content .tm * { text-shadow: 0 0 6px rgba(51,255,102,.55); }
+.tm { max-width: 860px; margin: 0 auto; padding: 8px 4px 40px; font-size: 21px; line-height: 1.35; text-transform: uppercase; }
+.tm button { font: inherit; text-transform: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+.tm-rule { border-top: 3px double var(--arcbyte-green-dim); margin: 14px 0; }
+.tm button.tm-item { display: block; width: 100%; padding: 3px 8px; }
+.content .tm button.tm-item[data-on='true'], .content .tm button.tm-item[data-on='true'] * {
+  background: var(--arcbyte-green); color: var(--arcbyte-bg); text-shadow: none;
+}
+.tm-out { min-height: 5.5em; white-space: pre-wrap; }
+.tm-cursor::after { content: '█'; animation: tm-blink 1s steps(1) infinite; }
+.content .tm button.tm-boot { display: block; width: 100%; min-height: 85vh; vertical-align: top; white-space: pre-wrap; outline: none; }
+.tm-roll {
+  position: fixed; left: 0; right: 0; top: -20%; height: 18%; pointer-events: none;
+  background: linear-gradient(transparent, rgba(51,255,102,.07), transparent);
+  animation: tm-roll 7s linear infinite;
+}
+@keyframes tm-blink { 50% { opacity: 0; } }
+@keyframes tm-roll { to { top: 110%; } }
+@media (prefers-reduced-motion: reduce) { .tm-roll { display: none; } .tm-cursor::after { animation: none; } }
