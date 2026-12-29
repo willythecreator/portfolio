@@ -1,0 +1,13 @@
+.content .ld, .content .ld * { text-shadow: none; }
+.ld { position: fixed; inset: 0; z-index: 50; background: #000a02; cursor: pointer; }
+.ld canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ld-center {
+  position: relative; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 18px; font-size: 13px;
+}
+.content .ld .ld-title {
+  font-size: clamp(36px, 11vw, 96px); letter-spacing: .15em;
+  text-shadow: 0 0 28px #33ff66;
+}
+.ld-bar { width: min(320px, 70vw); height: 3px; background: var(--arcbyte-border); }
+.ld-bar i { display: block; height: 100%; background: var(--arcbyte-green); }

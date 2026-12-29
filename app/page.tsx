@@ -3,7 +3,6 @@ import { useState, useEffect, useCallback } from 'react'
 import dynamic from 'next/dynamic'
 import CRTShell from '@/components/CRTShell'
 import BootSequence from '@/components/BootSequence'
-import ScanSequence from '@/components/ScanSequence'
 import Neofetch from '@/components/neofetch/Neofetch'
 import MainMenu from '@/components/menu/MainMenu'
 import AboutSection from '@/components/sections/AboutSection'
@@ -14,8 +13,6 @@ import Terminal from '@/components/terminal/Terminal'
 import ContactSection from '@/components/sections/ContactSection'
 import ChangelogSection from '@/components/sections/ChangelogSection'
 import BackButton from '@/components/ui/BackButton'
-import { skullArt } from '@/lib/ascii-art/skull'
-import { rotateSkullArt } from '@/lib/ascii-art/rotate-skull'
 import { FrameTicker } from '@/lib/FrameTicker'
 import { NavigationProvider, useNav } from '@/lib/NavigationProvider'
 
@@ -35,7 +32,6 @@ const BOOT_SEEN_KEY = 'arcbyte-boot-seen-v1'
 // one list for views and their titles
 const TITLES = {
   boot: 'Booting',
-  scan: 'Scanning',
   menu: '',
   about: 'About',
   projects: 'Projects',
@@ -59,14 +55,13 @@ const isView = (v: string): v is View => Object.hasOwn(TITLES, v)
 function viewFromHash(hash: string): ViewState {
   const h = hash.replace(/^#/, '')
   if (h.startsWith('project/')) {
-    const raw = h.slice('project/'.length)
     try {
-      return { view: 'project-detail', slug: decodeURIComponent(raw) }
+      return { view: 'project-detail', slug: decodeURIComponent(h.slice('project/'.length)) }
     } catch {
       return { view: 'menu' }
     }
   }
-  if (!isView(h) || h === 'boot' || h === 'scan' || h === 'project-detail') return { view: 'menu' }
+  if (!isView(h) || h === 'boot' || h === 'project-detail') return { view: 'menu' }
   return { view: h }
 }
 
@@ -78,7 +73,7 @@ function AppContent() {
   const [state, setState] = useState<ViewState>({ view: 'boot' })
   const nav = useNav()
 
-  // skip the intro for direct links and returning visitors
+  // skip the loader for direct links and returning visitors
   useEffect(() => {
     const { hash } = window.location
     let seen = false
@@ -89,12 +84,11 @@ function AppContent() {
 
   const navigate = useCallback((view: string, data?: unknown) => {
     if (!isView(view)) return
-    nav.setFocused(0)
-
     const slug = view === 'project-detail' && typeof data === 'string' ? data : undefined
     if (view === 'project-detail' && !slug) return
 
-    if (view !== 'boot' && view !== 'scan') {
+    nav.setFocused(0)
+    if (view !== 'boot') {
       const hash = slug ? `#project/${encodeURIComponent(slug)}` : `#${view}`
       try { history.pushState({ inApp: true }, '', hash) } catch {}
     }
@@ -128,11 +122,11 @@ function AppContent() {
     document.title = title ? `${title} — ArcByte OS` : 'ArcByte OS'
   }, [state.view])
 
-  const finishScan = () => {
+  const finishBoot = useCallback(() => {
     markBootSeen()
     try { history.replaceState({}, '', '#menu') } catch {}
     setState({ view: 'menu' })
-  }
+  }, [])
 
   const toGames = () => navigate('games')
   const { view, slug } = state
@@ -140,8 +134,7 @@ function AppContent() {
   return (
     <main>
       <CRTShell view={view}>
-        {view === 'boot' && <BootSequence onComplete={() => setState({ view: 'scan' })} />}
-        {view === 'scan' && <ScanSequence art={skullArt} artFrames={rotateSkullArt} onComplete={finishScan} />}
+        {view === 'boot' && <BootSequence onComplete={finishBoot} />}
         {view === 'menu' && <MainMenu onNavigate={navigate} />}
         {view === 'about' && <AboutSection onBack={goBack} />}
         {view === 'projects' && (
