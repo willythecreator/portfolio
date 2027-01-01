@@ -1,28 +1,43 @@
 'use client'
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent } from 'react'
 import Typed, { termFont } from '../Typed'
+import PixelIcon, { type IconName } from '../PixelIcon'
 import { FEATURED_PROJECTS, PUBLIC_PROJECTS } from '@/lib/data/projects'
 import '../terminal.css'
 
-const FILES = [...new Set([...FEATURED_PROJECTS, ...PUBLIC_PROJECTS])].slice(0, 4).map((p) => ({
-  label: `${p.slug}.dat`,
-  info: `${p.name}\n${p.description}\nLANG: ${p.tech.join(', ')}`,
-  view: 'project-detail',
-  slug: p.slug as string | undefined,
-}))
+const BANNER = String.raw`
+ █████╗ ██████╗  ██████╗██████╗ ██╗   ██╗████████╗███████╗
+██╔══██╗██╔══██╗██╔════╝██╔══██╗╚██╗ ██╔╝╚══██╔══╝██╔════╝
+███████║██████╔╝██║     ██████╔╝ ╚████╔╝    ██║   █████╗
+██╔══██║██╔══██╗██║     ██╔══██╗  ╚██╔╝     ██║   ██╔══╝
+██║  ██║██║  ██║╚██████╗██████╔╝   ██║      ██║   ███████╗
+╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═════╝    ╚═╝      ╚═╝   ╚══════╝`
 
-const COMMANDS = [
-  ['projects', 'Full project archive.'],
-  ['about', 'Personnel file: Willy.'],
-  ['terminal', 'Direct shell access.'],
-  ['games', 'Recreational software. Use on company time is prohibited.'],
-  ['contact', 'Open a communication channel.'],
-].map(([view, info]) => ({ label: view, info, view, slug: undefined as string | undefined }))
+type Item = { label: string; info: string; view: string; icon: IconName; slug?: string }
 
-const ITEMS = [...FILES, ...COMMANDS]
+const ITEMS: Item[] = [
+  ...[...new Set([...FEATURED_PROJECTS, ...PUBLIC_PROJECTS])].slice(0, 4).map((p) => ({
+    label: `${p.slug}.bin`,
+    info: `NAME: ${p.name}\nSTACK: ${p.tech.join(', ')}\n\n${p.description}`,
+    view: 'project-detail',
+    icon: 'chip' as const,
+    slug: p.slug,
+  })),
+  { label: 'all_projects/', info: 'Full project archive.', view: 'projects', icon: 'folder' },
+  { label: 'about.txt', info: 'Personnel file: Willy.', view: 'about', icon: 'user' },
+  { label: 'shell.exe', info: 'Direct command line access.', view: 'terminal', icon: 'shell' },
+  { label: 'games/', info: 'Recreational software.', view: 'games', icon: 'pad' },
+  { label: 'contact.sys', info: 'Open a communication channel.', view: 'contact', icon: 'mail' },
+]
 
 export default function MainMenu({ onNavigate }: { onNavigate: (view: string, data?: unknown) => void }) {
   const [on, setOn] = useState(0)
+  const [time, setTime] = useState('--:--:--')
+
+  useEffect(() => {
+    const id = setInterval(() => setTime(new Date().toLocaleTimeString('en-GB')), 1000)
+    return () => clearInterval(id)
+  }, [])
 
   const arrows = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
@@ -34,16 +49,14 @@ export default function MainMenu({ onNavigate }: { onNavigate: (view: string, da
   return (
     <div className={`tm ${termFont.className}`}>
       <div className="tm-roll" />
-      <div>ArcByte Industries Unified Operating System</div>
-      <div>Personal terminal of Willy, developer</div>
-      <div className="tm-rule" />
+      <pre className="tm-art tm-banner" role="img" aria-label="ArcByte">{BANNER}</pre>
+      <div className="tm-bar"><span>WILLY // DEVELOPER</span><span>{time}</span></div>
 
-      <nav onKeyDown={arrows}>
-        {ITEMS.map((item, i) => (
-          <div key={item.label}>
-            {i === 0 && <div>Recovered files:</div>}
-            {i === FILES.length && <div style={{ marginTop: 14 }}>Commands:</div>}
+      <div className="tm-panels">
+        <nav className="tm-panel" data-title="C:\ARCBYTE" onKeyDown={arrows}>
+          {ITEMS.map((item, i) => (
             <button
+              key={item.label}
               className="tm-item"
               data-on={on === i}
               autoFocus={i === 0}
@@ -51,16 +64,18 @@ export default function MainMenu({ onNavigate }: { onNavigate: (view: string, da
               onMouseEnter={() => setOn(i)}
               onClick={() => onNavigate(item.view, item.slug)}
             >
-              &gt; [ {item.label} ]
+              <PixelIcon name={item.icon} /> {item.label}
             </button>
-          </div>
-        ))}
-      </nav>
+          ))}
+        </nav>
 
-      <div className="tm-rule" />
-      <div className="tm-out" aria-live="polite">
-        <Typed key={on} text={ITEMS[on].info} />
+        <section className="tm-panel tm-out" data-title="INSPECT" aria-live="polite">
+          <PixelIcon name={ITEMS[on].icon} size={96} />
+          <div><Typed key={on} text={ITEMS[on].info} /></div>
+        </section>
       </div>
+
+      <div className="tm-bar"><span>↑↓ SELECT · ENTER OPEN</span><span>STATUS: ONLINE</span></div>
     </div>
   )
 }
